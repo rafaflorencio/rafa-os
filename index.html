@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>rafa-os</title>
+<meta name="claude:search" content="Site pessoal em formato de computador antigo: uma TV de tubo liga, mostra uma área de trabalho com barra de menu, ícones e Dock, e cada parte da apresentação abre numa janela que dá para arrastar e minimizar.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="oi, eu sou o rafa. dados, BI e automação.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/boneco.css">
+<link rel="stylesheet" href="css/os.css">
+</head>
+<body data-estado="desligado">
+
+<div class="tubo" id="tubo">
+
+  <!-- área de trabalho -->
+  <div class="mesa" id="mesa">
+    <svg class="papel" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="p0" cx=".3" cy=".25" r="1.05"><stop offset="0" stop-color="#7fb2e6"/><stop offset=".38" stop-color="#3d78bd"/><stop offset=".75" stop-color="#1c4a8c"/><stop offset="1" stop-color="#0e2c5c"/></radialGradient>
+        <linearGradient id="p1" x1="0" y1="0" x2="1" y2=".5"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#cfe6ff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="p2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0ff" stop-opacity=".42"/><stop offset=".6" stop-color="#6aa6e4" stop-opacity=".08"/><stop offset="1" stop-color="#6aa6e4" stop-opacity="0"/></linearGradient>
+        <linearGradient id="p3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#071d44" stop-opacity=".55"/><stop offset="1" stop-color="#071d44" stop-opacity="0"/></linearGradient>
+      </defs>
+      <path fill="url(#p0)" d="M0 0h1600v1000H0z"/>
+      <path fill="url(#p3)" d="M0 1000V640C420 860 980 800 1600 330v670z"/>
+      <path fill="url(#p1)" d="M0 560C380 150 960 40 1600 210V0H0z"/>
+      <path fill="url(#p2)" d="M1600 90C1240 250 1010 560 930 1000h260c40-330 180-560 410-690z"/>
+      <path fill="url(#p1)" opacity=".7" d="M0 700C460 300 1010 220 1600 420v-40C1010 160 440 210 0 610z"/>
+      <path fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2" d="M0 560C380 150 960 40 1600 210M1600 90C1240 250 1010 560 930 1000"/>
+    </svg>
+
+    <header class="barra" id="barra"></header>
+    <main>
+      <h1 class="so-leitor">rafa florencio: dados, BI e automação</h1>
+      <nav class="atalhos" id="atalhos" aria-label="Atalhos da área de trabalho"></nav>
+
+      <section class="janela" id="j-sobre" data-nome="sobre mim" data-w="640" data-h="440" role="dialog" aria-label="sobre mim" hidden>
+        <div class="corpo com-lado">
+          <div class="lado" role="tablist" aria-label="Seções">
+            <button role="tab" aria-selected="true" aria-controls="a-historia" id="t-historia"><i data-mini="casa"></i>história</button>
+            <button role="tab" aria-selected="false" aria-controls="a-ferramentas" id="t-ferramentas"><i data-mini="chave"></i>ferramentas</button>
+          </div>
+          <div class="folha">
+            <div role="tabpanel" id="a-historia" aria-labelledby="t-historia">
+              <div class="ola">
+                <div class="retrato"><div class="boneco" id="boneco"></div></div>
+                <div>
+                  <h2>oi, eu sou o rafa.</h2>
+                  <p>Trabalho com dados no Financeiro e venho do design. Sou meio viciado em pegar o trabalho manual de todo dia e fazer ele rodar sozinho.</p>
+                </div>
+              </div>
+              <p>Sempre fui bom em processo manual com padrão. Cadastro de correspondência, emissão de boleto… eu pegava o embalo e, quando via, tinha feito um monte. Mas tudo cansa.</p>
+              <p>Comecei a automatizar o que eu fazia, depois o que meus colegas faziam, e daí fui parar no BI. Hoje trabalho com dados no Financeiro, olhando área por área o que dá para automatizar.</p>
+              <dl>
+                <div><dt>design</dt><dd>desde 2015</dd></div>
+                <div><dt>financeiro</dt><dd>~7 anos de processo</dd></div>
+                <div><dt>hoje</dt><dd>dados, BI e automação</dd></div>
+              </dl>
+            </div>
+            <div role="tabpanel" id="a-ferramentas" aria-labelledby="t-ferramentas" hidden><ul class="grade" id="ferramentas"></ul></div>
+          </div>
+        </div>
+        <footer class="rodape" id="rodape-sobre">1 boneco, clicável</footer>
+      </section>
+
+      <section class="janela" id="j-ajustes" data-nome="ajustes" data-w="430" data-h="300" role="dialog" aria-label="ajustes" hidden>
+        <div class="corpo listrado">
+          <fieldset><legend>TV de tubo</legend>
+            <label><input type="radio" name="tv" value="forte"> forte, com as cores separando na borda</label>
+            <label><input type="radio" name="tv" value="leve"> leve, só as linhas</label>
+            <label><input type="radio" name="tv" value="nada"> desligada</label>
+          </fieldset>
+          <fieldset><legend>som</legend>
+            <label><input type="checkbox" id="c-som"> tocar o som ao ligar</label>
+            <button class="gel" id="b-ouvir" type="button">ouvir</button>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="janela" id="j-aviso" data-nome="aviso" data-w="400" data-h="190" role="dialog" aria-label="aviso" hidden>
+        <div class="corpo listrado aviso">
+          <span id="aviso-icone"></span>
+          <div><h2 id="aviso-titulo"></h2><p>Este app ainda não foi instalado. Ele chega numa próxima versão.</p>
+          <button class="gel principal" id="aviso-ok" type="button">OK</button></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="genio" id="genio" aria-hidden="true"></div>
+    <nav class="dock" id="dock" aria-label="Dock"></nav>
+  </div>
+
+  <!-- tela de partida -->
+  <div class="partida" id="partida" aria-hidden="true"><span class="uva"></span><span class="giro"></span></div>
+
+  <!-- TV de tubo -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="lente" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB" x="0" y="0" width="100" height="100">
+      <feImage id="lente-mapa" x="0" y="0" width="100" height="100" preserveAspectRatio="none" result="m"/>
+      <feDisplacementMap in="SourceGraphic" in2="m" scale="7" xChannelSelector="R" yChannelSelector="G" result="dr"/>
+      <feColorMatrix in="dr" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+      <feDisplacementMap in="SourceGraphic" in2="m" scale="14" xChannelSelector="R" yChannelSelector="G" result="dg"/>
+      <feColorMatrix in="dg" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+      <feDisplacementMap in="SourceGraphic" in2="m" scale="21" xChannelSelector="R" yChannelSelector="G" result="db"/>
+      <feColorMatrix in="db" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+      <feBlend in="r" in2="g" mode="screen" result="rg"/>
+      <feBlend in="rg" in2="b" mode="screen"/>
+    </filter>
+  </svg>
+  <div class="tv lente"></div>
+  <div class="tv franja"></div>
+  <div class="tv linhas"></div>
+  <div class="tv faixa"></div>
+  <div class="tv vidro"></div>
+
+  <!-- desligado -->
+  <div class="desligado" id="desligado">
+    <button id="ligar" type="button" aria-label="Ligar o computador">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7v16M15 13a15 15 0 1 0 18 0" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>
+    </button>
+    <p>ligar</p>
+    <button id="mudo" type="button"></button>
+  </div>
+  <noscript><p class="semjs">oi, eu sou o rafa. Trabalho com dados no Financeiro e venho do design. Este site precisa de JavaScript para ligar.</p></noscript>
+</div>
+
+<script src="js/icones.js"></script>
+<script src="js/som.js"></script>
+<script src="js/boneco.js"></script>
+<script src="js/genio.js"></script>
+<script src="js/os.js"></script>
+</body>
+</html>

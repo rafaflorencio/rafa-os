@@ -1,2 +1,15 @@
 # rafa-os
-Site pessoal em formato de desktop antigo
+
+Site pessoal em formato de computador antigo, em HTML, CSS e JavaScript puros, sem etapa de build.
+
+| Arquivo | O que tem |
+|---|---|
+| `index.html` | estrutura e textos das janelas |
+| `css/os.css` | visual, TV de tubo e versão de celular |
+| `js/os.js` | ligar, janelas, menus e Dock |
+| `js/genio.js` | efeito ao minimizar |
+| `js/som.js` | som de ligar, sintetizado na hora |
+| `js/icones.js` | logo e ícones |
+| `js/boneco.js` | boneco em pixel art |
+
+Para ver: `python3 -m http.server` na pasta e abrir `localhost:8000`.
