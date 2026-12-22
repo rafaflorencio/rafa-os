@@ -1,12 +1,18 @@
 /* desenhos próprios: logo de uva e ícones no estilo "gel" */
+// três uvas encaixadas com um respiro igual entre elas, a da direita mordida, e a folha solta em cima
 const UVA = (cor, id) => {
-  // três uvas, a da direita mordida, e a folha solta em cima
-  const forma = `<path d="M33 3c-7 1-11.500 6-11 13 7-.5 11.500-6 11-13z"/>
-    <circle cx="19" cy="29" r="11.300"/><circle cx="31" cy="48" r="11.300"/><circle cx="43" cy="29" r="11.300" mask="url(#m-${id})"/>`;
-  return `<svg viewBox="4 1 54 60" aria-hidden="true"><defs><mask id="m-${id}"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="57" cy="26" r="7.500"/></mask>
-    ${cor === "gel" ? `<linearGradient id="g-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b88be0"/><stop offset=".45" stop-color="#7a3fb0"/><stop offset="1" stop-color="#4d1f80"/></linearGradient>` : ""}
-    </defs><g fill="${cor === "gel" ? "#6b2fa3" : cor}" ${cor === "gel" ? "" : ""}>${cor === "gel" ? forma.replace(/<circle/g, `<circle fill="url(#g-${id})"`).replace("<path", '<path fill="#5c9a2e"') : forma}</g>
-    ${cor === "gel" ? '<g fill="#fff" opacity=".55"><ellipse cx="18" cy="23" rx="6" ry="3.200"/><ellipse cx="41" cy="23" rx="6" ry="3.200"/><ellipse cx="30" cy="42" rx="6" ry="3.200"/></g>' : ""}</svg>`;
+  const R = 13.600, vao = 1.700, e = [21.500, 32.500], d = [42.500, 32.500], b = [32, 49];
+  const furo = (c) => `<circle cx="${c[0]}" cy="${c[1]}" r="${R + vao}"/>`;
+  const mascara = (n, dentro) => `<mask id="${id}-${n}" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="66"><path fill="#fff" d="M0 0h64v66H0z"/>${dentro}</mask>`;
+  const folha = '<path d="M31.500 20.500C30 11.500 36 4.500 45.500 3.500 46.500 12.500 41 20 31.500 20.500Z"/>';
+  const gel = cor === "gel";
+  const uva = (c, m) => `<g${m ? ` mask="url(#${id}-${m})"` : ""}><circle cx="${c[0]}" cy="${c[1]}" r="${R}"${gel ? ` fill="url(#${id}-g)"/><circle cx="${c[0]}" cy="${c[1]}" r="${R}" fill="url(#${id}-b)"/><ellipse cx="${c[0]}" cy="${c[1] - R * .48}" rx="${R * .66}" ry="${R * .4}" fill="url(#${id}-s)"` : ""}/></g>`;
+  const cores = `<radialGradient id="${id}-g" cx=".5" cy=".35" r=".68"><stop offset="0" stop-color="#8a45c4"/><stop offset=".62" stop-color="#5a1f94"/><stop offset="1" stop-color="#34095f"/></radialGradient>
+    <radialGradient id="${id}-b" cx=".5" cy="1.02" r=".62"><stop offset="0" stop-color="#eeb6ff" stop-opacity=".95"/><stop offset="1" stop-color="#c77bf0" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".92"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>
+    <linearGradient id="${id}-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6e86a"/><stop offset="1" stop-color="#3f8a1c"/></linearGradient>`;
+  return `<svg viewBox="5 1 54 64" aria-hidden="true"><defs>${mascara("t", furo(b))}${mascara("r", furo(b) + furo(e) + '<circle cx="58" cy="29.500" r="7.200"/>')}${gel ? cores : ""}</defs>
+    <g fill="${gel ? `url(#${id}-f)` : cor}">${folha}</g><g fill="${gel ? "#5a1f94" : cor}">${uva(e, "t")}${uva(d, "r")}${uva(b)}</g></svg>`;
 };
 
 const svg = (dentro) => `<svg viewBox="0 0 64 64" aria-hidden="true">${dentro}</svg>`;
@@ -40,6 +46,15 @@ const ICONES = {
     <ellipse cx="32" cy="16" rx="22" ry="4.500" fill="none" stroke="url(#i-la)" stroke-width="3.500"/><ellipse cx="32" cy="16" rx="23.500" ry="5.800" fill="none" stroke="#5d6874" stroke-width=".8"/>`),
   // polaroid com o próprio boneco (preenchida pelo os.js)
   sobre: `<span class="polaroid"></span>`
+};
+// cada uso ganha ids próprios: com ids repetidos, o navegador busca o degradê na primeira cópia,
+// e se ela estiver escondida o ícone fica transparente
+let usoIcone = 0;
+const icone = (id) => { usoIcone++; return ICONES[id].replace(/(id="|url\(#)(i-\w+)/g, `$1$2-${usoIcone}`); };
+const SINAIS = {
+  fecha: `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.300 3.300l5.400 5.400M8.700 3.300L3.300 8.700"/></svg>`,
+  guarda: `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.700 6h6.600"/></svg>`,
+  cresce: `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.700 6h6.600M6 2.700v6.600"/></svg>`
 };
 const MINI = {
   casa: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.500L1.500 8H3v6h10V8h1.500z" fill="#e9d3a8" stroke="#7b5a2c" stroke-linejoin="round"/><path d="M1 8.200L8 1.300l7 6.900" fill="none" stroke="#b23a2a" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round"/><path d="M6.500 14V9.500h3V14" fill="#8a5a2a"/></svg>`,

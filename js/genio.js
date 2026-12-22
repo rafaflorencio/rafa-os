@@ -64,9 +64,10 @@ const Genio = (() => {
       let ini;
       requestAnimationFrame(function passo(agora) {
         ini = ini ?? agora;
-        const k = Math.min(1, (agora - ini) / ms);
+        const t = Math.min(1, (agora - ini) / ms);
+        const k = mistura(t, t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t), .6);   // sai e chega macio
         quadro(corte, cx, al, volta ? 1 - k : k);
-        if (k < 1) return requestAnimationFrame(passo);
+        if (t < 1) return requestAnimationFrame(passo);
         janela.style.visibility = ""; grupo.remove(); document.body.classList.remove("mexendo");
         fim();
       });
