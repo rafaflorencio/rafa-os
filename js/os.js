@@ -110,12 +110,19 @@
     alca.addEventListener("pointerdown", (e) => {
       if (e.button || e.target.closest("button") || pequeno.matches || j.classList.contains("grande")) return;
       const x0 = e.clientX - j.offsetLeft, y0 = e.clientY - j.offsetTop;
+      // durante o arraste só o transform muda: o navegador move a imagem pronta em vez de redesenhar a janela
+      const x1 = j.offsetLeft, y1 = j.offsetTop, minX = 80 - j.offsetWidth, maxX = mesa.clientWidth - 80, maxY = mesa.clientHeight - 110;
+      let x = x1, y = y1;
       alca.setPointerCapture(e.pointerId);
       const move = (ev) => {
-        j.style.left = Math.min(mesa.clientWidth - 80, Math.max(80 - j.offsetWidth, ev.clientX - x0)) + "px";
-        j.style.top = Math.min(mesa.clientHeight - 110, Math.max(26, ev.clientY - y0)) + "px";
+        x = Math.min(maxX, Math.max(minX, ev.clientX - x0)); y = Math.min(maxY, Math.max(26, ev.clientY - y0));
+        j.style.transform = `translate3d(${x - x1}px,${y - y1}px,0)`;
       };
-      const fim = () => { alca.removeEventListener("pointermove", move); };
+      const fim = () => {
+        alca.removeEventListener("pointermove", move);
+        j.classList.remove("movendo"); corpo.classList.remove("mexendo"); j.style.transform = ""; j.style.left = x + "px"; j.style.top = y + "px";
+      };
+      j.classList.add("movendo"); corpo.classList.add("mexendo");
       alca.addEventListener("pointermove", move);
       alca.addEventListener("pointerup", fim, { once: true }); alca.addEventListener("pointercancel", fim, { once: true });
     });
@@ -210,22 +217,33 @@
   // o filtro que entorta e separa as cores só funciona nos navegadores baseados no Chromium
   const temLente = ("chrome" in window || !!navigator.userAgentData) && !/iPhone|iPad|iPod/.test(navigator.userAgent);
   corpo.classList.toggle("tem-lente", temLente);
+  // o filtro é pesado, então cobre só uma faixa em cada lateral, onde a separação aparece
+  const canal = (n, matriz) => `<feDisplacementMap in="SourceGraphic" in2="m" scale="${n}" xChannelSelector="R" yChannelSelector="G"/><feColorMatrix values="${matriz}" result="c${n}"/>`;
   function mapaDaLente() {
     if (!temLente) return;
-    const r = $("#tubo").getBoundingClientRect(), w = Math.ceil(r.width / 4), h = Math.ceil(r.height / 4);
-    const c = document.createElement("canvas"); c.width = w; c.height = h;
-    const x = c.getContext("2d"), img = x.createImageData(w, h);
-    for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) {
-      const nx = (i + .5) / w * 2 - 1, ny = (j + .5) / h * 2 - 1, f = Math.min(1, Math.max(0, nx * nx + ny * ny - .45) ** 2 / 1.5);
-      img.data[k] = 127.5 - nx * f * 127; img.data[k + 1] = 127.5 - ny * f * 127; img.data[k + 2] = 0; img.data[k + 3] = 255;
-    }
-    x.putImageData(img, 0, 0);
-    [$("#lente"), $("#lente-mapa")].forEach((e) => { e.setAttribute("width", r.width); e.setAttribute("height", r.height); });
-    // tela estreita tem tudo perto da borda: separa menos para o texto continuar legível
-    const forca = Math.min(1, Math.max(.45, r.width / 1000));
-    $$("feDisplacementMap", $("#lente")).forEach((d, i) => d.setAttribute("scale", [7, 14, 21][i] * forca));
-    $("#lente-mapa").setAttribute("href", c.toDataURL());
+    const r = $("#tubo").getBoundingClientRect(), larg = Math.round(r.width * .13), alt = Math.round(r.height);
+    const w = Math.ceil(larg / 2), h = Math.ceil(alt / 4), forca = Math.min(1, Math.max(.4, r.width / 1100));
+    const n = [6, 14, 22].map((x) => +(x * forca).toFixed(1));
+    $("#lente").innerHTML = ["e", "d"].map((lado) => {
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const x = c.getContext("2d"), img = x.createImageData(w, h);
+      for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) {
+        const u = (lado === "d" ? i + .5 : w - i - .5) / w, ny = (j + .5) / h * 2 - 1, f = u * u * (.5 + .5 * ny * ny);
+        img.data[k] = 127.5 + (lado === "d" ? -1 : 1) * f * 127; img.data[k + 1] = 127.5 - ny * f * 90; img.data[k + 3] = 255;
+      }
+      x.putImageData(img, 0, 0);
+      const area = `x="0" y="0" width="${larg}" height="${alt}"`;
+      return `<svg width="0" height="0"><filter id="lente-${lado}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB" ${area}>
+        <feImage ${area} preserveAspectRatio="none" result="m" href="${c.toDataURL()}"/>
+        ${canal(n[0], "1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0")}${canal(n[1], "0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0")}${canal(n[2], "0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0")}
+        <feBlend in="c${n[0]}" in2="c${n[1]}" mode="screen" result="rg"/><feBlend in="rg" in2="c${n[2]}" mode="screen"/></filter></svg><i class="lado-${lado}" style="width:${larg}px"></i>`;
+    }).join("");
   }
+  // risco de luz que desce de vez em quando (parado, não custa nada)
+  setInterval(() => {
+    if (corpo.dataset.estado === "pronto" && corpo.dataset.tv === "forte" && !document.hidden && !calmo.matches && !ocupadas.size)
+      $(".faixa").animate([{ transform: "none", opacity: 1 }, { transform: "translateY(520%)", opacity: 1 }], 1700);
+  }, 15000);
   function tv(v) { corpo.dataset.tv = v; guarda.por("tv", v); $$("[name=tv]").forEach((i) => { i.checked = i.value === v; }); }
   $$("[name=tv]").forEach((i) => { i.onchange = () => tv(i.value); });
   tv(guarda.ler("tv", "forte")); mapaDaLente();

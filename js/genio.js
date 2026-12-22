@@ -10,14 +10,23 @@ const Genio = (() => {
     modelo.removeAttribute("id"); modelo.classList.add("copia");
     modelo.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
     modelo.querySelectorAll("input").forEach((e) => e.removeAttribute("name"));
-    const rolagem = [...janela.querySelectorAll("*")].map((e, i) => [i, e.scrollTop]).filter((r) => r[1]);
+    // cada fatia leva uma cópia da janela: os desenhos viram imagem para a cópia ficar leve
+    const originais = janela.querySelectorAll("svg");
+    modelo.querySelectorAll("svg").forEach((s, i) => {
+      const r = originais[i].getBoundingClientRect(), img = new Image(), solto = s.cloneNode(true);
+      solto.setAttribute("xmlns", "http://www.w3.org/2000/svg"); solto.setAttribute("width", r.width || 1); solto.setAttribute("height", r.height || 1);
+      img.src = "data:image/svg+xml," + encodeURIComponent(solto.outerHTML); img.alt = "";
+      img.style.cssText = `display:block;width:${originais[i].clientWidth}px;height:${originais[i].clientHeight}px`;
+      s.replaceWith(img);
+    });
+    const rolagem = [...janela.querySelectorAll(".folha, .corpo")].map((e, i) => [i, e.scrollTop]).filter((r) => r[1]);
     for (let i = 0; i < qtd; i++) {
       const f = document.createElement("div"), c = modelo.cloneNode(true);
       f.className = "fatia";
       f.style.cssText = `width:${caixa.width}px;height:${alt + 1}px`;
       c.style.cssText = `left:0;top:${-i * alt}px;width:${caixa.width}px;height:${caixa.height}px`;
       f.append(c); camada.append(f); fatias.push(f);
-      if (rolagem.length) { const todos = c.querySelectorAll("*"); rolagem.forEach(([k, y]) => { todos[k].scrollTop = y; }); }
+      if (rolagem.length) { const todos = c.querySelectorAll(".folha, .corpo"); rolagem.forEach(([k, y]) => { todos[k].scrollTop = y; }); }
     }
     return { fatias, alt };
   }
@@ -47,6 +56,7 @@ const Genio = (() => {
     const rel = (r) => ({ left: r.left - base.left, top: r.top - base.top, width: r.width, height: r.height });
     const cx = rel(caixa), al = rel(alvo), grupo = document.createElement("div");
     camada.append(grupo);
+    document.body.classList.add("mexendo");
     const corte = fatiar(janela, cx, grupo);
     quadro(corte, cx, al, volta ? 1 : 0);
     janela.style.visibility = "hidden";
@@ -57,7 +67,8 @@ const Genio = (() => {
         const k = Math.min(1, (agora - ini) / ms);
         quadro(corte, cx, al, volta ? 1 - k : k);
         if (k < 1) return requestAnimationFrame(passo);
-        janela.style.visibility = ""; grupo.remove(); fim();
+        janela.style.visibility = ""; grupo.remove(); document.body.classList.remove("mexendo");
+        fim();
       });
     });
   }

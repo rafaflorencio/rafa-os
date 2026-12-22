@@ -100,20 +100,7 @@
   <div class="partida" id="partida" aria-hidden="true"><span class="uva"></span><span class="giro"></span></div>
 
   <!-- TV de tubo -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <filter id="lente" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB" x="0" y="0" width="100" height="100">
-      <feImage id="lente-mapa" x="0" y="0" width="100" height="100" preserveAspectRatio="none" result="m"/>
-      <feDisplacementMap in="SourceGraphic" in2="m" scale="7" xChannelSelector="R" yChannelSelector="G" result="dr"/>
-      <feColorMatrix in="dr" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
-      <feDisplacementMap in="SourceGraphic" in2="m" scale="14" xChannelSelector="R" yChannelSelector="G" result="dg"/>
-      <feColorMatrix in="dg" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
-      <feDisplacementMap in="SourceGraphic" in2="m" scale="21" xChannelSelector="R" yChannelSelector="G" result="db"/>
-      <feColorMatrix in="db" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
-      <feBlend in="r" in2="g" mode="screen" result="rg"/>
-      <feBlend in="rg" in2="b" mode="screen"/>
-    </filter>
-  </svg>
-  <div class="tv lente"></div>
+  <div class="tv lente" id="lente"></div>
   <div class="tv franja"></div>
   <div class="tv linhas"></div>
   <div class="tv faixa"></div>

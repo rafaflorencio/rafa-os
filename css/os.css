@@ -12,7 +12,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .tubo { position: fixed; inset: 0; height: 100dvh; overflow: hidden; background: #050607; }
 body:not([data-tv="nada"]) .tubo { inset: 6px; height: calc(100dvh - 12px); border-radius: 26px / 22px; box-shadow: 0 0 0 1px #23272c, 0 0 0 6px #0b0d0f; }
 .mesa { position: absolute; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
-.papel { position: absolute; inset: 0; width: 100%; height: 100%; }
+.papel { will-change: transform; position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* barra de menu */
 .barra { position: absolute; inset: 0 0 auto; height: 26px; z-index: 9000; display: flex; align-items: stretch; padding: 0 16px; font-size: 13.5px;
@@ -110,7 +110,8 @@ fieldset label { display: flex; gap: 8px; align-items: center; min-height: 27px;
 
 /* gênio */
 .genio { position: absolute; inset: 0; z-index: 7000; pointer-events: none; overflow: hidden; }
-.fatia { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; will-change: transform; }
+.fatia { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; will-change: transform; contain: strict; }
+.movendo { will-change: transform; }
 .copia { position: absolute; z-index: auto !important; pointer-events: none; box-shadow: inset 0 1px #fff !important; visibility: inherit !important; }
 .copia * { animation: none !important; transition: none !important; }
 .mini .ico { overflow: visible; } .mini .copia { max-width: none; }
@@ -120,11 +121,14 @@ fieldset label { display: flex; gap: 8px; align-items: center; min-height: 27px;
 body:not([data-tv="nada"]) .linhas, body:not([data-tv="nada"]) .vidro { display: block; }
 .linhas { background: repeating-linear-gradient(#0000 0 2px, #0000001f 2px 3px), repeating-linear-gradient(90deg, #ff202007 0 1px, #20ff2006 1px 2px, #2050ff08 2px 3px); }
 .vidro { border-radius: inherit; background: radial-gradient(120% 90% at 50% 0, #ffffff14, #fff0 45%), radial-gradient(ellipse 75% 75% at 50% 50%, #0000 62%, #00000052 100%); box-shadow: inset 0 0 34px #0009, inset 0 0 3px #000; }
-.tem-lente[data-tv="forte"] .lente { display: block; -webkit-backdrop-filter: url(#lente); backdrop-filter: url(#lente); }
+.tem-lente[data-tv="forte"] .lente { display: block; }
+/* o filtro é o que mais pesa: descansa enquanto algo se move */
+.mexendo .lente { display: none !important; }
+.lente i { position: absolute; top: 0; bottom: 0; } .lente svg { position: absolute; }
+.lado-e { left: 0; -webkit-backdrop-filter: url(#lente-e); backdrop-filter: url(#lente-e); } .lado-d { right: 0; -webkit-backdrop-filter: url(#lente-d); backdrop-filter: url(#lente-d); }
 /* versão simples para Safari e Firefox: as bordas tingidas de vermelho e ciano */
-body:not(.tem-lente)[data-tv="forte"] .franja { display: block; mix-blend-mode: screen; background: linear-gradient(90deg, #ff2a4a52, #0000 5%, #0000 95%, #1ad0ff52), linear-gradient(#ff2a4a30, #0000 4%, #0000 96%, #1ad0ff30); }
-[data-estado="pronto"][data-tv="forte"] .faixa { display: block; inset: -30% 0 auto; height: 26%; background: linear-gradient(#fff0, #ffffff12 60%, #fff0); animation: faixa 14s linear 3s infinite; }
-@keyframes faixa { 0% { transform: none; visibility: visible; } 12% { transform: translateY(520%); visibility: hidden; } 100% { transform: translateY(520%); visibility: hidden; } }
+body:not(.tem-lente)[data-tv="forte"] .franja { display: block; background: linear-gradient(90deg, #ff2a4a52, #0000 5%, #0000 95%, #1ad0ff52), linear-gradient(#ff2a4a30, #0000 4%, #0000 96%, #1ad0ff30); }
+[data-estado="pronto"][data-tv="forte"] .faixa { display: block; inset: -30% 0 auto; height: 26%; background: linear-gradient(#fff0, #ffffff12 60%, #fff0); opacity: 0; }
 
 /* ligar */
 .partida, .desligado { position: absolute; inset: 0; display: none; }
