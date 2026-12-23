@@ -24,14 +24,15 @@
 
   /* ---------- apps ---------- */
   const APPS = {
-    projetos: { nome: "projetos" }, sobre: { nome: "sobre mim", janela: "j-sobre" },
-    penso: { nome: "como eu penso" }, trajetoria: { nome: "trajetória" }, contato: { nome: "contato" },
-    ajustes: { nome: "ajustes", janela: "j-ajustes" }, lixeira: { nome: "lixeira" }
+    projetos: { nome: "projetos", janela: "j-projetos" }, sobre: { nome: "sobre mim", janela: "j-sobre" },
+    penso: { nome: "como eu penso", janela: "j-penso" }, trajetoria: { nome: "trajetória", janela: "j-trajetoria" }, contato: { nome: "contato", janela: "j-contato" },
+    ajustes: { nome: "ajustes", janela: "j-ajustes" }, lixeira: { nome: "lixeira", janela: "j-lixeira" }
   };
   const botaoApp = (id) => `<button type="button" class="app" data-app="${id}" aria-label="${APPS[id].nome}"><span class="ico">${icone(id)}</span><span class="rot">${APPS[id].nome}</span></button>`;
   $("#atalhos").innerHTML = ["projetos", "sobre"].map(botaoApp).join("");
   dock.innerHTML = ["penso", "trajetoria", "contato", "ajustes"].map(botaoApp).join("") + `<span class="risco"></span>` + botaoApp("lixeira");
   const polaroid = () => { const p = $(".polaroid"); if (p) p.innerHTML = $("#boneco svg").outerHTML; };
+  $("#j-contato .foto").innerHTML = $("#boneco svg").outerHTML;
   polaroid();
   $$("[data-mini]").forEach((e) => { e.innerHTML = MINI[e.dataset.mini]; });
   $(".partida .uva").innerHTML = UVA("#6f747a", "partida");
@@ -98,12 +99,12 @@
         j.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: "ease-out" });
       }
     }
-    focar(j); marcar();
+    focar(j); marcar(); j.dispatchEvent(new Event("abriu"));
     if (origem) $(".fecha", j).focus({ preventScroll: true });
   }
   async function fechar(j) {
     if (ocupadas.has(j)) return;
-    soltarGelatina(j);
+    soltarGelatina(j); j.dispatchEvent(new Event("parou"));
     if (!calmo.matches) {
       ocupadas.add(j); const t = j.style.transform;
       await j.animate([{ opacity: 1, transform: t || "none", easing: "ease-out" }, { opacity: 1, transform: `${t} scale(1.018)`, offset: .3, easing: "ease-in" }, { opacity: 0, transform: `${t} scale(.9)` }], 230).finished;
@@ -115,7 +116,7 @@
   function marcar() { $$(".dock [data-app]").forEach((b) => { const a = APPS[b.dataset.app].janela; b.classList.toggle("rodando", !!a && !$("#" + a).hidden); }); }
   async function minimizar(j, devagar) {
     if (ocupadas.has(j) || guardadas.has(j)) return;
-    soltarGelatina(j); ocupadas.add(j);
+    soltarGelatina(j); ocupadas.add(j); j.dispatchEvent(new Event("parou"));
     const caixa = retoDe(j), mini = document.createElement("button");
     mini.type = "button"; mini.className = "app mini"; mini.setAttribute("aria-label", "Abrir de novo " + j.dataset.nome);
     const copia = j.cloneNode(true); copia.removeAttribute("id"); copia.classList.add("copia");
@@ -154,7 +155,7 @@
   const gelatinas = new Map();
   function gelatina(j, px, py) {
     if (calmo.matches || pequeno.matches) return null;
-    const w = j.offsetWidth, h = j.offsetHeight, colunas = 5, linhas = Math.max(3, Math.round(h / 75));
+    const w = j.offsetWidth, h = j.offsetHeight, colunas = 4, linhas = Math.max(2, Math.round(h / 125));
     let g = gelatinas.get(j);
     if (!g) {
       const malha = Malha.criar(j, w, h, colunas, linhas, $("main"));
@@ -171,7 +172,7 @@
           // a janela andou: o ponto fica para trás, na medida em que a mola dele é mole
           p.x -= dx * p.solto; p.y -= dy * p.solto;
           for (let i = 0; i < passos; i++) { p.vx += (-p.k * p.x - p.a * p.vx) * d; p.vy += (-p.k * p.y - p.a * p.vy) * d; p.x += p.vx * d; p.y += p.vy * d; }
-          const n = Math.hypot(p.x, p.y), lim = n > 1 ? 70 * Math.tanh(n / 70) / n : 1; p.mx = p.x * lim; p.my = p.y * lim;
+          const n = Math.hypot(p.x, p.y), lim = n > 1 ? 34 * Math.tanh(n / 34) / n : 1; p.mx = p.x * lim; p.my = p.y * lim;
           energia = Math.max(energia, n, Math.hypot(p.vx, p.vy) / 20);
         });
         if (!g.preso && energia < .35) return soltarGelatina(j);
@@ -183,7 +184,7 @@
     g.preso = true;
     g.pts.forEach((p, i) => {
       const c = i % (colunas + 1) / colunas, l = Math.floor(i / (colunas + 1)) / linhas, longe = Math.min(1, Math.hypot((c - px) * w, (l - py) * h) / 480);
-      p.k = 520 - 370 * longe; p.a = 2 * .3 * Math.sqrt(p.k); p.solto = .12 + .88 * longe;
+      p.k = 620 - 330 * longe; p.a = 2 * .42 * Math.sqrt(p.k); p.solto = .06 + .6 * longe;
     });
     return g;
   }
@@ -216,13 +217,13 @@
     const id = b.dataset.app, app = APPS[id];
     // pulo do Dock: sobe freando, cai acelerando, e o segundo pulo é menor
     if (b.closest(".dock") && !calmo.matches) $(".ico", b).animate([["0 0", 0, "ease-out"], ["0 -30px", .3, "ease-in"], ["0 0", .6, "ease-out"], ["0 -9px", .8, "ease-in"], ["0 0", 1, "linear"]].map(([translate, offset, easing]) => ({ translate, offset, easing })), 720);
-    if (app.janela) return abrir($("#" + app.janela), $(".ico", b));
-    if (esperando) return;
-    await carregando(750);
-    $("#aviso-titulo").textContent = app.nome;
-    $("#aviso-icone").innerHTML = icone(id);
-    abrir($("#j-aviso"), $(".ico", b));
+    abrir($("#" + app.janela), $(".ico", b));
   });
+  function aviso(titulo, texto, ico, origem) {
+    $("#aviso-titulo").textContent = titulo; $("#aviso-texto").textContent = texto; $("#aviso-icone").innerHTML = icone(ico);
+    abrir($("#j-aviso"), origem);
+  }
+  Apps.montar({ calmo, mola: M.firme, aviso, carregando: (p) => carregando(p) });
   $("#aviso-ok").onclick = () => fechar($("#j-aviso"));
 
   const abas = $$('#j-sobre [role="tab"]');
@@ -237,12 +238,11 @@
 
   /* ---------- lupa do Dock ---------- */
   // o tamanho sai da posição de repouso de cada ícone (não da atual), senão a lupa treme; e chega macio, quadro a quadro
-  let mouseDock = null, girandoLupa = false;
+  let mouseDock = null, girandoLupa = false, base = 52, vao = 9;
   const zoom = new WeakMap();
   function solta() { mouseDock = null; $$(".app", dock).forEach((a) => { zoom.delete(a); a.style.removeProperty("--z"); }); }
   function lupa() {
-    const itens = [...dock.children], base = parseFloat(getComputedStyle(dock).getPropertyValue("--dock")), vao = parseFloat(getComputedStyle(dock).columnGap);
-    const larg = itens.map((a) => (a.classList.contains("app") ? base : 7)), total = larg.reduce((a, b) => a + b + vao, -vao);
+    const itens = [...dock.children], larg = itens.map((a) => (a.classList.contains("app") ? base : 7)), total = larg.reduce((a, b) => a + b + vao, -vao);
     let x = -total / 2, mexeu = false;
     itens.forEach((a, i) => {
       const centro = x + larg[i] / 2; x += larg[i] + vao;
@@ -250,7 +250,7 @@
       const d = mouseDock === null ? 1e4 : Math.abs(mouseDock - centro), alvo = d < 150 ? 1 + .5 * (Math.cos(Math.PI * d / 150) + 1) / 2 : 1;
       const z = zoom.get(a) || 1, novo = Math.abs(alvo - z) < .003 ? alvo : z + (alvo - z) * .28;
       if (novo !== z) mexeu = true;
-      zoom.set(a, novo); a.style.setProperty("--z", novo.toFixed(3));
+      if (novo !== zoom.get(a)) { zoom.set(a, novo); a.style.setProperty("--z", novo.toFixed(3)); }
     });
     if (mexeu || mouseDock !== null) requestAnimationFrame(lupa); else girandoLupa = false;
   }
@@ -258,7 +258,7 @@
     dock.addEventListener("pointermove", (e) => {
       if (calmo.matches || ocupadas.size) return;
       const m = mesa.getBoundingClientRect(); mouseDock = pos(e)[0] - m.left - m.width / 2;
-      if (!girandoLupa) { girandoLupa = true; requestAnimationFrame(lupa); }
+      if (!girandoLupa) { const d = getComputedStyle(dock); base = parseFloat(d.getPropertyValue("--dock")); vao = parseFloat(d.columnGap); girandoLupa = true; requestAnimationFrame(lupa); }
     });
     dock.addEventListener("pointerleave", () => { mouseDock = null; });
   }
@@ -355,7 +355,7 @@
 
   // laço de seleção no fundo da mesa
   mesa.addEventListener("pointerdown", (e) => {
-    if (e.button || !e.target.closest(".papel, .luz, main") || e.target.closest(".janela, .app, .solto")) return;
+    if (e.button || !e.target.closest(".chao, main") || e.target.closest(".janela, .app, .solto")) return;
     selecionar([]); focar(null);
     if (e.pointerType !== "mouse") return;
     const m = mesa.getBoundingClientRect(), l = $("#laco"), [ex, ey] = pos(e);
@@ -370,15 +370,16 @@
 
   // o fundo e o reflexo do vidro andam um pouco com o mouse; o laço para sozinho quando chega
   const par = { x: 0, y: 0, ax: 0, ay: 0, vivo: false };
+  const luz = $(".luz"), reflexo = $("#reflexo");
   function paralaxe() {
     par.x += (par.ax - par.x) * .08; par.y += (par.ay - par.y) * .08;
-    $(".luz").style.transform = `translate3d(${(-par.x * 14).toFixed(2)}px,${(-par.y * 9).toFixed(2)}px,0)`;
-    $("#reflexo").style.transform = `translate3d(${(par.x * 18).toFixed(2)}px,${(par.y * 12).toFixed(2)}px,0)`;
+    luz.style.transform = `translate3d(${(-par.x * 14).toFixed(2)}px,${(-par.y * 9).toFixed(2)}px,0)`;
+    reflexo.style.transform = `translate3d(${(par.x * 18).toFixed(2)}px,${(par.y * 12).toFixed(2)}px,0)`;
     par.vivo = Math.abs(par.ax - par.x) + Math.abs(par.ay - par.y) > .004;
     if (par.vivo) requestAnimationFrame(paralaxe);
   }
   addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse" || calmo.matches) return;
+    if (e.pointerType !== "mouse" || calmo.matches || e.buttons || ocupadas.size) return;
     par.ax = e.clientX / innerWidth * 2 - 1; par.ay = e.clientY / innerHeight * 2 - 1;
     if (!par.vivo) { par.vivo = true; requestAnimationFrame(paralaxe); }
   }, { passive: true });
@@ -427,6 +428,7 @@
     const giro = Math.atan(-2 * curva.ey * nx * ny / W) * 180 / Math.PI;
     el.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) rotate(${giro.toFixed(2)}deg)`;
   }
+  const feito = { linhas: "", lente: "" };
   function curvarTudo() {
     const r = $("#tubo").getBoundingClientRect(), W = r.width, H = r.height, f = FORCA[corpo.dataset.tv], cheia = vidro > 0 && f > 0;
     const m = f ? (W < 641 ? 3 : 7) : 0;
@@ -462,7 +464,10 @@
       if (e.nextElementSibling?.matches(".lista")) e.nextElementSibling.style.marginTop = (ey * nx * nx).toFixed(1) + "px";
     });
     soltos.forEach(curvar); JANELAS.forEach((j) => { if (!j.hidden) inclinar(j); });
-    linhasDaTV(W, H, f); lente(W, H, f, cheia);
+    // linhas e lente custam caro para montar: só refaz quando alguma medida muda
+    const l = [W, H, f, curva.ky, devicePixelRatio].join(), v = [W, H, f, vidro].join();
+    if (l !== feito.linhas) { feito.linhas = l; linhasDaTV(W, H, f); }
+    if (v !== feito.lente) { feito.lente = v; lente(W, H, f, cheia); }
   }
   // linhas de varredura curvas e a grade de fósforo (vermelho, verde, azul), pintadas uma vez só
   function linhasDaTV(W, H, f) {
@@ -507,7 +512,7 @@
   /* ---------- mouse ---------- */
   // O cursor é o do sistema, com outra imagem: nunca atrasa. Em troca, com a lente ligada o que se vê num ponto
   // está, na página, alguns pixels para o lado (mais perto dos cantos). Aqui o clique é levado para o que se vê.
-  const html = document.documentElement, INTERATIVO = "button, a, label, input, .solto, .titulo, .app";
+  const INTERATIVO = "button, a, label, input, .solto, .titulo, .app";
   function pos(e) {
     const x = e.clientX, y = e.clientY;
     if (!e.isTrusted || !corpo.classList.contains("com-lente")) return [x, y];
@@ -532,39 +537,52 @@
     if (dono(visto(e)) === dono(v)) v.dispatchEvent(new MouseEvent(tipo, { bubbles: true, cancelable: true, shiftKey: e.shiftKey, detail: e.detail }));
   }, true));
 
-  let esperando = 0, tBola = null, quadros = [], bola = 0, debaixo = null;
+  let esperando = 0, tBola = null, quadros = [], bola = 0, debaixo = null, marcado = null, rato = null;
   function tipoCursor(alvo) {
     if (alvo?.closest?.("button:not(:disabled), a, label, input, .solto")) return "mao";
-    return alvo?.closest?.(".folha :is(p, h2, dt, dd), .aviso :is(p, h2)") ? "texto" : "seta";
+    return alvo?.closest?.(".folha :is(p, h2, h3, li, dt, dd, td, th), .aviso :is(p, h2)") ? "texto" : "seta";
   }
-  function trocarCursor() {
-    const girar = esperando > 0 || corpo.dataset.estado === "partindo";
-    html.dataset.cur = girar ? "bola" : tipoCursor(debaixo);
-    if (girar && !tBola && quadros.length) tBola = setInterval(() => { bola = (bola + 1) % quadros.length; html.style.setProperty("--bola", quadros[bola]); }, 70);
-    if (!girar && tBola) { clearInterval(tBola); tBola = null; }
+  // marca só o elemento que o navegador vê embaixo do mouse; o tipo vem do que aparece ali na tela
+  function trocarCursor(alvo = marcado) {
+    const girar = esperando > 0 || corpo.dataset.estado === "partindo", tipo = tipoCursor(debaixo);
+    if (marcado && marcado !== alvo) { marcado.removeAttribute("data-cur"); marcado.style.removeProperty("cursor"); }
+    marcado = alvo; if (!alvo) return;
+    if (tipo === "seta") alvo.removeAttribute("data-cur"); else if (alvo.dataset.cur !== tipo) alvo.dataset.cur = tipo;
+    if (girar && quadros.length) {
+      alvo.style.setProperty("cursor", quadros[bola], "important");
+      tBola ??= setInterval(() => { bola = (bola + 1) % quadros.length; procurar(); }, 70);
+    } else if (tBola) { clearInterval(tBola); tBola = null; alvo.style.removeProperty("cursor"); }
   }
+  // com o mouse parado, a página pode mudar embaixo dele: olha de novo o que está ali
+  function procurar() {
+    if (!rato) return;
+    debaixo = visto(rato); trocarCursor(document.elementFromPoint(rato.clientX, rato.clientY));
+  }
+  const SOBRE = [".app", ".luzes", ".lado button", ".lista button"]; let sobre = [];
   addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse" || e.buttons) return;
-    const v = visto(e); if (v === debaixo) return;
-    debaixo = v; trocarCursor();
-    $$(".sobre").forEach((x) => x.classList.remove("sobre"));
-    [".app", ".luzes", ".lado button", ".lista button"].forEach((q) => v.closest(q)?.classList.add("sobre"));
+    if (e.pointerType !== "mouse") return;
+    rato = { clientX: e.clientX, clientY: e.clientY, isTrusted: true }; if (e.buttons) return;
+    const v = visto(e); if (v === debaixo && e.target === marcado) return;
+    const mudou = v !== debaixo; debaixo = v; trocarCursor(e.target.style ? e.target : null);
+    if (!mudou) return;
+    const novos = SOBRE.map((q) => v.closest(q)).filter(Boolean);
+    sobre.forEach((x) => { if (!novos.includes(x)) x.classList.remove("sobre"); });
+    novos.forEach((x) => { if (!sobre.includes(x)) x.classList.add("sobre"); }); sobre = novos;
   }, { capture: true, passive: true });
   { // a bola vira 12 imagens, porque o cursor do sistema não aceita animação
     const img = new Image();
     img.onload = () => {
       const pinta = (lado, g) => { const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = lado; x.drawImage(img, 0, g * 64, 64, 64, 0, 0, lado, lado); return c.toDataURL(); };
-      quadros = [...Array(12)].map((_, i) => `image-set(url(${pinta(30, i)}) 1x, url(${pinta(60, i)}) 2x)`);
-      html.style.setProperty("--bola", quadros[0]); trocarCursor();
+      quadros = [...Array(12)].map((_, i) => `image-set(url(${pinta(26, i)}) 1x, url(${pinta(52, i)}) 2x) 13 13, wait`); trocarCursor();
     };
     const dentro = BOLA.replace(/^<svg[^>]*>|<\/svg>$/g, "");
     img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="768" viewBox="0 0 32 384">${[...Array(12)].map((_, i) => `<g transform="translate(0 ${i * 32})">${dentro.replace('class="pas"', `transform="rotate(${i * 30} 16 16)"`)}</g>`).join("")}</svg>`);
   }
   // bola girando enquanto alguma coisa carrega; aceita um tempo ou uma promessa
   async function carregando(oque) {
-    esperando++; trocarCursor();
+    esperando++; procurar();
     try { await (typeof oque === "number" ? espera(calmo.matches ? 0 : oque) : oque); }
-    finally { esperando--; trocarCursor(); }
+    finally { esperando--; procurar(); }
   }
 
   // de vez em quando o sinal falha: um risco de luz desce e a imagem treme por um instante
@@ -598,14 +616,14 @@
   /* ---------- ligar e desligar ---------- */
   const lembra = (v) => { try { v ? sessionStorage.setItem("rafa-os-ligado", "1") : sessionStorage.removeItem("rafa-os-ligado"); } catch { /* segue */ } };
   const jaLigado = () => { try { return sessionStorage.getItem("rafa-os-ligado"); } catch { return null; } };
-  const estado = (e) => { corpo.dataset.estado = e; mesa.inert = e !== "pronto"; trocarCursor(); };
+  const estado = (e) => { corpo.dataset.estado = e; mesa.inert = e !== "pronto"; procurar(); };
   async function ligar() {
     if (comSom) Som.tocar();
     estado("partindo"); await espera(calmo.matches ? 700 : 3300);
     estado("pronto"); curvarTudo(); lembra(true); await espera(calmo.matches ? 0 : 650);
     if (!JANELAS.some((j) => !j.hidden)) abrir($("#j-sobre"), $('[data-app="sobre"] .ico'));
   }
-  function limpar() { guardadas.forEach((m) => m.remove()); guardadas.clear(); JANELAS.forEach((j) => { j.hidden = true; j.classList.remove("grande"); }); focar(null); marcar(); lembra(false); }
+  function limpar() { guardadas.forEach((m) => m.remove()); guardadas.clear(); JANELAS.forEach((j) => { j.dispatchEvent(new Event("parou")); j.hidden = true; j.classList.remove("grande"); }); focar(null); marcar(); lembra(false); }
   async function desligar() { estado("apagando"); await espera(calmo.matches ? 0 : 520); limpar(); estado("desligado"); $("#ligar").focus(); }
   async function reiniciar() { estado("apagando"); await espera(calmo.matches ? 0 : 700); limpar(); ligar(); }
   $("#ligar").onclick = async () => { await ligar(); await espera(900); medirVidro(); };

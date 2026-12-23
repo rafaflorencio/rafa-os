@@ -22,7 +22,7 @@ const Genio = (() => {
     const base = document.getElementById("mesa").getBoundingClientRect();
     const rel = (r) => ({ left: r.left - base.left, top: r.top - base.top, width: r.width, height: r.height });
     const cx = rel(caixa), al = rel(alvo);
-    const malha = Malha.criar(janela, cx.width, cx.height, 1, Math.min(innerWidth < 640 ? 26 : 34, Math.ceil(cx.height / 9)), document.getElementById("genio"));
+    const malha = Malha.criar(janela, cx.width, cx.height, 1, Math.min(24, Math.ceil(cx.height / 9)), document.getElementById("genio"));
     const quadro = (p) => malha.pintar(funil(cx, al, p, malha.colunas, malha.linhas));
     quadro(voltando ? 1 : 0);
     janela.style.visibility = "hidden";

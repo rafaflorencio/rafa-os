@@ -57,6 +57,10 @@ const SINAIS = {
   cresce: `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.700 6h6.600M6 2.700v6.600"/></svg>`
 };
 const MINI = {
+  carta: `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="3" width="14" height="10.500" rx="1.500" fill="#fbf6ea" stroke="#8a7a55"/><path d="M1.500 4l6.500 5 6.500-5" fill="none" stroke="#8a7a55"/><circle cx="8" cy="9" r="2.200" fill="#c2261a"/></svg>`,
+  planta: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.500 1.500h13v13h-13z" fill="#dcebfb" stroke="#2f6db3"/><path d="M8 1.500v5M8 9.500v5M1.500 9.500H5M10.500 7h4" stroke="#2f6db3" stroke-width="1.300"/></svg>`,
+  tempo: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.500 1h3v2h-3z" fill="#6f49c9"/><circle cx="8" cy="9" r="6" fill="#f3eefc" stroke="#6f49c9" stroke-width="1.400"/><path d="M8 5.500V9l2.300 1.500" fill="none" stroke="#3d2380" stroke-width="1.300" stroke-linecap="round"/></svg>`,
+  grafico: `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2" fill="#fff" stroke="#8b98a6"/><path d="M4 12.500V8M8 12.500V4M12 12.500V6.500" stroke="#e0a80d" stroke-width="2.400"/></svg>`,
   casa: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.500L1.500 8H3v6h10V8h1.500z" fill="#e9d3a8" stroke="#7b5a2c" stroke-linejoin="round"/><path d="M1 8.200L8 1.300l7 6.900" fill="none" stroke="#b23a2a" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round"/><path d="M6.500 14V9.500h3V14" fill="#8a5a2a"/></svg>`,
   chave: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.500 1.200a4 4 0 0 0-3.900 5.300L1.300 11.800a1.900 1.900 0 0 0 2.800 2.800l5.300-5.300a4 4 0 0 0 5.200-4.800L12.200 6.800 9.600 6.300 9.200 3.700l2.300-2.400z" fill="#c8d0d9" stroke="#56616d"/></svg>`
 };

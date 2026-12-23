@@ -1,0 +1,19 @@
+<p class="tipo">App Windows · Python · produto</p>
+<h2>Lapso</h2>
+<p>Um cronômetro para Windows que cria uma marcação de tempo sempre que uma região escolhida da tela muda. Serve para medir quanto uma atualização demora sem ficar olhando para a tela.</p>
+<dl class="ficha"><div><dt>Período</dt><dd>Out 2026 – em andamento</dd></div><div><dt>Meu papel</dt><dd>Ideia, requisitos, produto e testes</dd></div><div><dt>Ferramentas</dt><dd>Claude, Python, CustomTkinter, API do Windows, PyInstaller</dd></div></dl>
+<figure><video src="midia/lapso.mp4" poster="midia/lapso-capa.jpg" controls muted loop playsinline preload="none" aria-label="Vídeo: o Lapso marcando sozinho cada vez que o painel atualiza"></video><figcaption>O Lapso marcando sozinho cada vez que um painel fictício atualiza.</figcaption></figure>
+  <h3>O problema</h3>
+<p>No dia a dia eu espero atualizações no BI, de consultas e de visuais, e não dá para ficar olhando a tela para saber quanto tempo levaram. O caso que originou o projeto: uma faixa amarela de aviso que some quando a atualização termina. Eu queria marcar aquele ponto da tela e ter um cronômetro que registrasse o momento em que ele mudasse.</p>
+<h3>O que eu decidi</h3>
+<ul><li><b>Marcações, não um fim.</b> Cada mudança vira uma marcação com o tempo total e o tempo desde a anterior, em vez de parar na primeira mudança.</li><li><b>Pausar a leitura não pausa o tempo.</b> O processo continua rodando enquanto eu uso outros aplicativos.</li><li><b>Detecção rígida:</b> qualquer diferença conta.</li><li><b>Bipe com limite de um a cada 5 segundos,</b> para um vídeo na frente da tela não virar bipe sem parar.</li><li><b>Ler a janela vigiada mesmo coberta</b> pelo navegador, conferindo antes se a leitura bate com a tela.</li><li><b>Ferramenta genérica.</b> Tirei as referências ao Power BI, escolhi o visual de ferramenta de TI, o tema roxo e o nome.</li></ul>
+<h3>O que deu errado no caminho</h3>
+<ul><li><b>O som não tocava,</b> e depois tocava só uma vez.</li><li><b>Mudanças pequenas não eram detectadas:</b> a primeira versão tinha limites frouxos.</li><li><b>Uma versão “entregue” ainda abria a antiga,</b> porque a cópia do arquivo tinha falhado.</li><li><b>Ícones de pausa e de região desalinhados.</b></li></ul>
+<p>Também recusei sugestões da IA: parar sozinho por inatividade (uma consulta pode levar 30 minutos sem mudança visível), “lembrar ajustes” e notificações do Windows, que não eram necessárias para o meu uso.</p>
+<h3>Quem fez o quê</h3>
+<p>Projeto de <i>vibe coding</i>. Todo o código foi gerado pela IA (Claude) sob minha direção: Python, captura e comparação de tela, leitura de janela pela API do Windows, som, logo, ícones e o empacotamento. Meus foram a ideia, os requisitos, as decisões, os testes de uso e a aceitação de cada versão.</p>
+<h3>Resultado</h3>
+<table><thead><tr><th>Indicador</th><th>Valor</th><th>Como medi</th></tr></thead><tbody><tr><td>Leitura de janela coberta</td><td>Funcionou</td><td>Teste manual no BI, com o navegador por cima</td></tr><tr><td>Maturidade</td><td>De script a app v1.1</td><td>Interface, ícone, marcações editáveis e histórico em CSV</td></tr></tbody></table>
+<h3>O que eu faria diferente</h3>
+<ul><li>Definir no primeiro pedido quão rígida deve ser a detecção. Isso custou uma rodada extra.</li><li>Conferir no destino cada arquivo entregue.</li><li>Guardar testes e decisões junto do projeto desde o começo.</li></ul>
+<p class="nota">Próximo passo natural: o histórico de marcações já é uma base pronta para um painel de tempos de atualização por relatório.</p>

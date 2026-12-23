@@ -9,6 +9,8 @@ Site pessoal em formato de computador antigo, em HTML, CSS e JavaScript puros, s
 | `js/os.js` | ligar, janelas, menus e Dock |
 | `js/malha.js` | corta a janela em pedaços; usada ao minimizar e na janela gelatina |
 | `js/genio.js` | efeito ao minimizar |
+| `js/apps.js`, `css/apps.css` | conteúdo das janelas |
+| `projetos/` | um arquivo por estudo de caso, baixado ao abrir |
 | `js/som.js` | som de ligar, sintetizado na hora |
 | `js/icones.js` | logo e ícones |
 | `js/boneco.js` | boneco em pixel art |

@@ -1,4 +1,6 @@
 /* rafa-os */
+/* sem herança, a lupa do Dock não recalcula o desenho de cada ícone a cada quadro */
+@property --z { syntax: "<number>"; inherits: false; initial-value: 1; }
 :root { --fonte: "Lucida Grande", "Open Sans", "Segoe UI", sans-serif; --azul: #2f74d0; --dock: 52px; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; background: #050607; overflow: hidden; overscroll-behavior: none; }
@@ -11,7 +13,8 @@ button { -webkit-tap-highlight-color: transparent; }
 
 .tubo { position: fixed; inset: 0; height: 100dvh; overflow: hidden; background: #050607; }
 .mesa { position: absolute; z-index: 0; inset: var(--m, 0); overflow: hidden; user-select: none; -webkit-user-select: none; }
-.papel, .luz { position: absolute; width: 100%; height: 100%; inset: 0; will-change: transform; }
+.chao { position: absolute; inset: 0; }
+.papel, .luz { pointer-events: none; position: absolute; width: 100%; height: 100%; inset: 0; will-change: transform; }
 .luz { inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); }
 .laco { position: absolute; z-index: 5; border: 1px solid #ffffffc0; background: #ffffff30; border-radius: 3px; pointer-events: none; }
 
@@ -150,30 +153,29 @@ fieldset small { display: block; margin-top: 4px; font-size: 12px; color: #555c6
 .sombra { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 12px; box-shadow: 0 22px 52px #0009, 0 5px 14px #0006; }
 .copia { position: absolute; z-index: auto !important; pointer-events: none; box-shadow: inset 0 1px #fff !important; visibility: inherit !important; opacity: 1 !important; transform: none; }
 .copia * { animation: none !important; transition: none !important; }
-.mini .ico { overflow: visible; } .mini .copia { max-width: none; }
+.mini .ico { overflow: visible; } .mini .copia { max-width: none; contain: strict; }
 
 /* TV de tubo: a curva é desenhada no os.js (curvarTudo) */
 .tv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; display: none; }
 body:not([data-tv="nada"]) :is(.linhas, .vidro, .reflexo, .moldura) { display: block; }
 .vidro { background: radial-gradient(ellipse 78% 80% at 50% 48%, #0000 55%, #00000026 82%, #00000054 100%), radial-gradient(ellipse 60% 55% at 50% 45%, #ffffff1f, #fff0); }
 .reflexo { inset: -30px; width: auto; height: auto; will-change: transform; background: radial-gradient(ellipse 46% 26% at 26% 7%, #ffffff2b, #ffffff0a 55%, #fff0 75%), linear-gradient(118deg, #fff0 60%, #ffffff0d 66%, #ffffff05 74%, #fff0 74.500%); }
-/* chiado: tudo em passos, para só redesenhar quando muda, e só com transform e opacity, para nunca travar com a página */
+/* chiado: grão, riscos e onda trocam juntos, a cada 60 ms, para a tela ser redesenhada uma vez só; e só com transform e opacity, para nunca travar com a página */
 [data-tv="forte"] :is(.grao, .chiado, .onda) { display: block; }
 .grao { inset: -90px; width: auto; height: auto; animation: grao .72s steps(1) infinite; }
-@keyframes grao { 0% { transform: none; } 8% { transform: translate(-50px, 30px); } 17% { transform: translate(40px, -60px); } 25% { transform: translate(-20px, -40px); } 33% { transform: translate(70px, 50px); } 42% { transform: translate(-70px, 10px); } 50% { transform: translate(20px, 70px); } 58% { transform: translate(-35px, -75px); } 67% { transform: translate(85px, -15px); } 75% { transform: translate(-80px, 55px); } 83% { transform: translate(10px, -25px); } 92% { transform: translate(55px, 80px); } }
+@keyframes grao { 0% { transform: none; } 8.333% { transform: translate(-50px, 30px); } 16.667% { transform: translate(40px, -60px); } 25% { transform: translate(-20px, -40px); } 33.333% { transform: translate(70px, 50px); } 41.667% { transform: translate(-70px, 10px); } 50% { transform: translate(20px, 70px); } 58.333% { transform: translate(-35px, -75px); } 66.667% { transform: translate(85px, -15px); } 75% { transform: translate(-80px, 55px); } 83.333% { transform: translate(10px, -25px); } 91.667% { transform: translate(55px, 80px); } }
 .chiado { inset: -160px; width: auto; height: auto; animation: chiado 2.16s steps(1) infinite; }
-@keyframes chiado { 0% { transform: none; opacity: .4; } 6% { transform: translate(-90px, 70px); opacity: .25; } 11% { transform: translate(120px, -130px); opacity: .7; } 17% { opacity: 0; } 28% { transform: translate(-140px, -60px); opacity: .45; } 33% { transform: translate(60px, 140px); opacity: .8; } 39% { transform: translate(-30px, -150px); opacity: .3; } 44% { opacity: 0; } 61% { transform: translate(150px, 30px); opacity: .55; } 67% { transform: translate(-110px, 120px); opacity: .9; } 72% { transform: translate(20px, -90px); opacity: .35; } 78% { opacity: 0; } 89% { transform: translate(-60px, 150px); opacity: .5; } 94% { transform: translate(90px, -40px); opacity: .2; } }
+@keyframes chiado { 0% { transform: none; opacity: .4; } 5.556% { transform: translate(-90px, 70px); opacity: .25; } 11.111% { transform: translate(120px, -130px); opacity: .7; } 16.667% { opacity: 0; } 27.778% { transform: translate(-140px, -60px); opacity: .45; } 33.333% { transform: translate(60px, 140px); opacity: .8; } 38.889% { transform: translate(-30px, -150px); opacity: .3; } 44.444% { opacity: 0; } 61.111% { transform: translate(150px, 30px); opacity: .55; } 66.667% { transform: translate(-110px, 120px); opacity: .9; } 72.222% { transform: translate(20px, -90px); opacity: .35; } 77.778% { opacity: 0; } 88.889% { transform: translate(-60px, 150px); opacity: .5; } 94.444% { transform: translate(90px, -40px); opacity: .2; } }
 /* barra escura que rola devagar, como TV filmada */
 .onda { inset: -40% 0 auto; height: 38%; background: linear-gradient(#0000, #0000001f 45%, #0000002b 55%, #ffffff0d 88%, #fff0); animation: onda 8.400s steps(140) infinite; }
 @keyframes onda { to { transform: translateY(370%); } }
 .com-lente .lente { display: block; }
 .lente i { position: absolute; inset: 0; -webkit-backdrop-filter: url(#vidro-curvo); backdrop-filter: url(#vidro-curvo); }
 
-/* cursores: quem escolhe é o os.js, em data-cur */
+/* cursores: todo elemento tem a seta, e o os.js marca só o que está embaixo do mouse (trocar no <html> repintaria a tela inteira) */
 html, html * { cursor: url(../img/seta.png) 1 1, default !important; cursor: image-set(url(../img/seta.png) 1x, url(../img/seta-2x.png) 2x) 1 1, default !important; }
-html[data-cur="mao"], html[data-cur="mao"] * { cursor: url(../img/mao.png) 6 1, pointer !important; cursor: image-set(url(../img/mao.png) 1x, url(../img/mao-2x.png) 2x) 6 1, pointer !important; }
-html[data-cur="texto"], html[data-cur="texto"] * { cursor: url(../img/texto.png) 4 13, text !important; cursor: image-set(url(../img/texto.png) 1x, url(../img/texto-2x.png) 2x) 4 13, text !important; }
-html[data-cur="bola"], html[data-cur="bola"] * { cursor: var(--bola) 15 15, wait !important; }
+html [data-cur="mao"] { cursor: url(../img/mao.png) 5 1, pointer !important; cursor: image-set(url(../img/mao.png) 1x, url(../img/mao-2x.png) 2x) 5 1, pointer !important; }
+html [data-cur="texto"] { cursor: url(../img/texto.png) 4 11, text !important; cursor: image-set(url(../img/texto.png) 1x, url(../img/texto-2x.png) 2x) 4 11, text !important; }
 
 /* Safari e Firefox: a franja vermelha e azul vem por sombra */
 body:not(.com-lente)[data-tv="forte"] .atalhos .ico > * { filter: drop-shadow(-1.500px 0 #ff3b5c8c) drop-shadow(1.500px 0 #20d5ff8c); }

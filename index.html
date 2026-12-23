@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Open+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="css/boneco.css">
 <link rel="stylesheet" href="css/os.css">
+<link rel="stylesheet" href="css/apps.css">
 </head>
 <body data-estado="desligado">
 
@@ -44,6 +45,7 @@
       <path fill="none" stroke="url(#l3)" stroke-width="2.500" d="M-60 660C440 210 1010 160 1660 390"/>
       <path fill="none" stroke="url(#l4)" stroke-width="2.500" d="M1660 60C1240 250 1010 560 920 1060"/>
     </svg>
+    <div class="chao"></div>
     <div class="laco" id="laco" hidden></div>
 
     <header class="barra" id="barra"></header>
@@ -82,6 +84,77 @@
         <footer class="rodape" id="rodape-sobre">1 boneco, clicável</footer>
       </section>
 
+      <section class="janela" id="j-projetos" data-nome="projetos" data-w="780" data-h="500" role="dialog" aria-label="projetos" hidden>
+        <div class="corpo com-lado">
+          <div class="lado" role="tablist" aria-label="Projetos">
+            <button role="tab" id="p-convite" data-projeto="convite" aria-controls="projeto" aria-selected="false"><i data-mini="carta"></i>convite</button>
+            <button role="tab" id="p-guia" data-projeto="guia" aria-controls="projeto" aria-selected="false"><i data-mini="planta"></i>guia de layout</button>
+            <button role="tab" id="p-lapso" data-projeto="lapso" aria-controls="projeto" aria-selected="false"><i data-mini="tempo"></i>lapso</button>
+            <button role="tab" id="p-bi" data-projeto="bi" aria-controls="projeto" aria-selected="false"><i data-mini="grafico"></i>painel de BI</button>
+          </div>
+          <div class="folha"><div role="tabpanel" id="projeto"></div></div>
+        </div>
+        <footer class="rodape">4 projetos</footer>
+      </section>
+
+      <section class="janela" id="j-penso" data-nome="como eu penso" data-w="700" data-h="430" role="dialog" aria-label="como eu penso" hidden>
+        <div class="corpo folha pensar">
+          <div class="calc" role="group" aria-label="Calculadora">
+            <div class="visor" aria-live="polite"><span id="calc-conta"></span><span id="calc-nota"></span></div>
+            <div class="teclas"><button type="button">7</button><button type="button">8</button><button type="button">9</button><button type="button" class="op" aria-label="dividir">÷</button><button type="button">4</button><button type="button">5</button><button type="button">6</button><button type="button" class="op" aria-label="vezes">×</button><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button" class="op" aria-label="menos">−</button><button type="button">0</button><button type="button" aria-label="vírgula">,</button><button type="button" aria-label="limpar">C</button><button type="button" class="op" aria-label="mais">+</button><button type="button" class="op igual" aria-label="igual">=</button></div>
+          </div>
+          <div>
+            <h2>a conta é a parte fácil.</h2>
+            <p>Difícil é descobrir qual conta fazer, e o que fazer com o resultado. Costumo olhar para o “sempre foi assim” e perguntar: como dá para melhorar? Dá para automatizar?</p>
+            <div class="partes" role="tablist" aria-label="Etapas"><button role="tab" id="e-antes" aria-controls="ep-antes" aria-selected="false">antes</button><button role="tab" id="e-durante" aria-controls="ep-durante" aria-selected="false">durante</button><button role="tab" id="e-depois" aria-controls="ep-depois" aria-selected="false">depois</button></div>
+            <div role="tabpanel" id="ep-antes" aria-labelledby="e-antes" hidden><h3>Entender o problema</h3><p>Descobrir o que a pessoa precisa de verdade, que nem sempre é o que ela pediu.</p><ul><li>Questionar o “sempre foi assim”</li><li>Mapear de onde vem cada número</li><li>Definir o que é “dar certo”</li></ul></div>
+            <div role="tabpanel" id="ep-durante" aria-labelledby="e-durante" hidden><h3>Construir rápido</h3><p>BI, automação ou app. Uso IA para construir e deixo claro o que foi meu e o que foi dela.</p><ul><li>Decidir e priorizar</li><li>Recusar sugestões ruins</li><li>Entregar em versões testadas</li></ul></div>
+            <div role="tabpanel" id="ep-depois" aria-labelledby="e-depois" hidden><h3>Garantir que funciona</h3><p>Conferir contra uma fonte de verdade, prevenir problemas e documentar para quem vem depois.</p><ul><li>Testar o que quebra</li><li>Alerta quando a base vem incompleta ou não bate</li><li>Passo a passo que outra pessoa consegue seguir sem mim</li></ul></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="janela" id="j-trajetoria" data-nome="trajetória" data-w="620" data-h="500" role="dialog" aria-label="trajetória" hidden>
+        <div class="corpo tocador">
+          <div class="visor-t">
+            <div class="faixa-tela" hidden><small>2015</small><h2>Design</h2><p>Vídeo, imagem e animação. A forma muda como as pessoas entendem a informação.</p><div class="fichas"><span>Vídeo</span><span>Animação</span><a href="https://www.youtube.com/watch?v=FQLlCLatasE" target="_blank" rel="noopener">intro Snopey ↗</a><a href="https://www.youtube.com/watch?v=UIOZd_XlZtk" target="_blank" rel="noopener">intro Spark ↗</a></div></div>
+            <div class="faixa-tela" hidden><small>~7 anos</small><h2>Financeiro e administrativo</h2><p>Cadastro de correspondência, emissão de boleto, contas a pagar. Muito processo manual, sempre com padrão, e eu gostava do embalo.</p><div class="fichas"><span>SAP</span><span>Excel</span></div></div>
+            <div class="faixa-tela" hidden><small>automação</small><h2>Tirar o manual do caminho</h2><p>Uma hora cansou. Automatizei o que eu fazia, depois o que meus colegas faziam: validação de lançamentos, boleto e PIX automáticos, leitor de boletos.</p><div class="fichas"><span>Python</span><span>Power Automate</span></div></div>
+            <div class="faixa-tela" hidden><small>BI</small><h2>Dados para decidir</h2><p>Comecei pelo contas a pagar: extraí as bases e montei os painéis. Como eu conhecia a área, sabia quais títulos entram na conta e quais números importam. Hoje o BI cobre o Financeiro como um todo.</p><div class="fichas"><span>Power BI</span><span>DAX</span><span>Power Query</span><span>Databricks</span></div></div>
+            <div class="faixa-tela" hidden><small>agora</small><h2>Dados no Financeiro</h2><p>Pego cada área do Financeiro aos poucos e vejo o que dá para automatizar, o que vai para o BI e o que dá para melhorar no processo. Quando precisa de mais que um painel, construo apps com IA.</p><div class="fichas"><span>Claude</span><span>GitHub</span></div></div>
+          </div>
+          <div class="comandos">
+            <button type="button" id="t-volta" aria-label="Faixa anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h2.500v10H2zM14 3v10L5.500 8z"/></svg></button>
+            <button type="button" id="t-tocar"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="pausa" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z"/></svg></button>
+            <button type="button" id="t-vai" aria-label="Próxima faixa"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.500 3H14v10h-2.500zM2 3l8.500 5L2 13z"/></svg></button>
+            <div class="trilho"><div id="t-fio"></div></div>
+          </div>
+          <ol class="faixas"><li><button type="button"><span>1</span><span>Design</span><span>2015</span></button></li><li><button type="button"><span>2</span><span>Financeiro e administrativo</span><span>~7 anos</span></button></li><li><button type="button"><span>3</span><span>Tirar o manual do caminho</span><span>automação</span></button></li><li><button type="button"><span>4</span><span>Dados para decidir</span><span>BI</span></button></li><li><button type="button"><span>5</span><span>Dados no Financeiro</span><span>agora</span></button></li></ol>
+        </div>
+        <footer class="rodape">do design aos dados</footer>
+      </section>
+
+      <section class="janela" id="j-contato" data-nome="contato" data-w="430" data-h="0" role="dialog" aria-label="contato" hidden>
+        <div class="corpo listrado cartao">
+          <div class="foto"></div>
+          <div><h2>bora automatizar?</h2><p>rafa florencio<br>dados, BI e automação</p>
+          <div class="botoes"><a class="gel principal" href="https://www.linkedin.com/in/rafael-florencio-90a0811b7/" target="_blank" rel="noopener">LinkedIn ↗</a><a class="gel" href="mailto:rafaalexandreflorencio@gmail.com">E-mail ↗</a></div></div>
+        </div>
+      </section>
+
+      <section class="janela" id="j-lixeira" data-nome="lixeira" data-w="520" data-h="320" role="dialog" aria-label="lixeira" hidden>
+        <div class="corpo lixo">
+          <div class="arquivos">
+            <button type="button" class="arquivo" aria-pressed="false" data-porque="Baixada do sistema e colada à mão. Hoje a base chega sozinha."><svg viewBox="0 0 44 52" aria-hidden="true"><path d="M4 2h26l10 10v38H4z" fill="#fff" stroke="#8b98a6"/><path d="M30 2v10h10z" fill="#d5dde6" stroke="#8b98a6"/><rect x="8" y="27" width="28" height="15" rx="3" fill="#1b7a45"/><text x="22" y="38" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="10" fill="#fff">XLS</text></svg>base_<wbr>sistema_<wbr>maio_<wbr>FINAL(3).xlsx</button>
+            <button type="button" class="arquivo" aria-pressed="false" data-porque="Quebrou quando alguém apagou uma coluna."><svg viewBox="0 0 44 52" aria-hidden="true"><path d="M4 2h26l10 10v38H4z" fill="#fff" stroke="#8b98a6"/><path d="M30 2v10h10z" fill="#d5dde6" stroke="#8b98a6"/><rect x="8" y="27" width="28" height="15" rx="3" fill="#b3261e"/><text x="22" y="38" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="8" fill="#fff">#REF!</text></svg>fechamento_<wbr>novo_<wbr>v2.xlsx</button>
+            <button type="button" class="arquivo" aria-pressed="false" data-porque="Costumo responder: como dá para melhorar? Dá para automatizar?"><svg viewBox="0 0 44 52" aria-hidden="true"><path d="M4 2h26l10 10v38H4z" fill="#fff" stroke="#8b98a6"/><path d="M30 2v10h10z" fill="#d5dde6" stroke="#8b98a6"/><rect x="8" y="27" width="28" height="15" rx="3" fill="#2b5fae"/><text x="22" y="38" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="10" fill="#fff">DOC</text></svg>sempre_<wbr>foi_<wbr>assim.doc</button>
+            <button type="button" class="arquivo" aria-pressed="false" data-porque="Trocado por controles que avisam quando algo falta."><svg viewBox="0 0 44 52" aria-hidden="true"><path d="M4 2h26l10 10v38H4z" fill="#fff" stroke="#8b98a6"/><path d="M30 2v10h10z" fill="#d5dde6" stroke="#8b98a6"/><rect x="8" y="27" width="28" height="15" rx="3" fill="#6b7280"/><text x="22" y="38" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="10" fill="#fff">TXT</text></svg>acho_<wbr>que_<wbr>está_<wbr>certo.txt</button>
+          </div>
+          <div class="fundo-lixo"><p id="porque" aria-live="polite">Clique num arquivo para ver por que ele está aqui.</p><button class="gel" id="esvaziar" type="button">esvaziar</button></div>
+        </div>
+        <footer class="rodape">4 itens, nenhum faz falta</footer>
+      </section>
+
       <section class="janela" id="j-ajustes" data-nome="ajustes" data-w="440" data-h="0" role="dialog" aria-label="ajustes" hidden>
         <div class="corpo listrado">
           <fieldset><legend>TV de tubo</legend>
@@ -100,7 +173,7 @@
       <section class="janela" id="j-aviso" data-nome="aviso" data-w="410" data-h="0" data-fixa role="dialog" aria-label="aviso" hidden>
         <div class="corpo listrado aviso">
           <span id="aviso-icone"></span>
-          <div><h2 id="aviso-titulo"></h2><p>Este app ainda não foi instalado. Ele chega numa próxima versão.</p>
+          <div><h2 id="aviso-titulo"></h2><p id="aviso-texto"></p>
           <button class="gel principal" id="aviso-ok" type="button">OK</button></div>
         </div>
       </section>
@@ -140,6 +213,7 @@
 <script src="js/boneco.js"></script>
 <script src="js/malha.js"></script>
 <script src="js/genio.js"></script>
+<script src="js/apps.js"></script>
 <script src="js/os.js"></script>
 </body>
 </html>

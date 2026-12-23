@@ -1,0 +1,61 @@
+/* projetos, como eu penso, trajetória, contato e lixeira */
+h3 { font-size: 16px; line-height: 1.25; margin: 20px 0 6px; font-weight: 700; }
+.folha .tipo { margin: 0 0 3px; font-size: 12px; color: #5a6067; }
+.folha ul:not([class]) { margin: 0 0 11px; padding-left: 18px; } .folha ul:not([class]) li { margin-bottom: 6px; font-size: 14px; } .folha ul:not([class]) li::marker { color: var(--azul); }
+.folha .ficha { justify-content: start; gap: 10px 28px; grid-template-columns: auto auto minmax(0, 1fr); margin: 14px 0; padding: 11px 0; border-bottom: 1px solid #ccd1d6; }
+.folha .ficha dd { font-weight: 400; }
+.folha .nota { color: #5a6067; font-size: 13px; }
+.folha code { font-size: 12.5px; background: #eef1f4; border-radius: 4px; padding: 1px 4px; }
+figure { margin: 0 0 14px; } figcaption { font-size: 12px; color: #5a6067; margin-top: 6px; }
+.folha video { display: block; width: 100%; height: auto; border-radius: 8px; background: #11151a; box-shadow: 0 0 0 1px #0003, 0 3px 9px #0003; }
+.folha video.em-pe { width: auto; height: 380px; max-width: 100%; margin: 0 auto; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 13.5px; } th, td { text-align: left; vertical-align: top; padding: 6px 10px; } th { font-size: 12px; color: #5a6067; border-bottom: 1px solid #ccd1d6; } tbody tr:nth-child(odd) { background: #edf3fb; }
+.controles { list-style: none; margin: 0; padding: 0; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 1px #c3c8cd; } .controles li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 12px; font-size: 13.5px; } .controles li:nth-child(odd) { background: #edf3fb; }
+.controles span { white-space: nowrap; font-weight: 600; } .ok { color: #23701f; } .at { color: #965000; }
+
+/* como eu penso */
+.pensar { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: 24px; align-items: start; }
+.calc { border-radius: 16px; padding: 12px; background: linear-gradient(#5f6670, #2b2f36 40%, #1b1e23); box-shadow: inset 0 1px #ffffff59, 0 0 0 1px #0c0e11, 0 6px 14px #0005; user-select: none; -webkit-user-select: none; }
+.visor { height: 76px; padding: 7px 11px; margin-bottom: 11px; border-radius: 8px; background: linear-gradient(#e3f0c8, #b9cf90); box-shadow: inset 0 2px 5px #0006; color: #1f2a14; display: flex; flex-direction: column; justify-content: space-between; text-align: right; overflow: hidden; }
+#calc-conta { font: 700 22px/1.3 ui-monospace, Consolas, Menlo, monospace; white-space: nowrap; direction: rtl; unicode-bidi: plaintext; } #calc-nota { font-size: 13px; line-height: 1.3; }
+.teclas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.teclas button { all: unset; height: 32px; text-align: center; border-radius: 9px; font-weight: 600; font-size: 15px; background: linear-gradient(#fff, #dfe3e8 48%, #c8ced5 50%, #eef1f4); box-shadow: 0 1px 2px #000a; }
+.teclas .op { background: linear-gradient(#ffdcae, #f7a953 48%, #ee8a26 50%, #ffc27a); } .teclas .igual { grid-column: span 4; }
+.teclas button:active { filter: brightness(.82); translate: 0 1px; } .teclas button:focus-visible { outline: 3px solid #7db4f5; }
+.partes { display: flex; margin: 14px 0 12px; border-radius: 99px; overflow: hidden; border: 1px solid #74797f; width: fit-content; }
+.partes button { all: unset; padding: 3px 17px; background: linear-gradient(#fff, #e3e6e9 48%, #d2d6da 50%, #fbfcfd); } .partes button + button { border-left: 1px solid #9aa0a6; }
+.partes [aria-selected="true"] { background: linear-gradient(#d3e6fc, #7fb3f1 48%, #4f93e6 50%, #a9d3ff); font-weight: 600; } .partes button:focus-visible { outline: 3px solid #123f7c; outline-offset: -3px; }
+.pensar h3 { margin-top: 0; }
+
+/* trajetória */
+.tocador { display: flex; flex-direction: column; overflow: hidden; }
+.visor-t { flex: none; height: 194px; padding: 18px 22px; color: #1b2710; background: linear-gradient(#eef5dc, #cfdeb0); box-shadow: inset 0 2px 6px #0003; overflow: auto; }
+.visor-t p { margin: 0 0 9px; font-size: 14px; max-width: 560px; } .visor-t small { font-size: 13px; font-weight: 600; color: #48592f; } .visor-t h2 { font-size: 22px; }
+.fichas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .fichas span { padding: 1px 10px; border-radius: 99px; background: #2f3f181f; font-size: 12.5px; } .fichas a { color: #174f95; font-weight: 600; font-size: 13px; margin-left: 6px; }
+.comandos { flex: none; display: flex; align-items: center; gap: 9px; padding: 9px 16px; background: linear-gradient(#e6e9ec, #c6cbd0); border-block: 1px solid #8f959b; }
+.comandos button { all: unset; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #333a42; background: linear-gradient(#fff, #d9dde1 50%, #c5cad0 51%, #f1f3f5); box-shadow: 0 0 0 1px #6d747b, 0 1px 3px #0005; } .comandos #t-tocar { width: 38px; height: 38px; }
+.comandos button:active { filter: brightness(.85); } .comandos button:focus-visible { outline: 3px solid #7db4f5; outline-offset: 1px; }
+.comandos svg { width: 16px; height: 16px; fill: currentColor; } #t-tocar .pausa, #t-tocar.tocando .play { display: none; } #t-tocar.tocando .pausa { display: block; }
+.trilho { flex: 1; height: 8px; margin-left: 8px; border-radius: 99px; overflow: hidden; background: #8c939a; box-shadow: inset 0 1px 2px #0006; } #t-fio { height: 100%; border-radius: 99px; background: linear-gradient(#9fd0ff, #3f86df); transform: scaleX(0); transform-origin: 0 0; }
+.faixas { list-style: none; margin: 0; padding: 0; flex: 1; overflow: auto; } .faixas li:nth-child(odd) { background: #edf3fb; }
+.faixas button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 26px 1fr auto; width: 100%; padding: 6px 16px; } .faixas button > :first-child { color: #5a6067; } .faixas [aria-current] { background: linear-gradient(#64a3f2, var(--azul)); color: #fff; font-weight: 600; } .faixas [aria-current] > :first-child { color: #fff; }
+.faixas button:focus-visible { outline: 2px solid #123f7c; outline-offset: -2px; }
+
+/* contato e lixeira */
+.cartao { display: grid; grid-template-columns: 96px 1fr; gap: 20px; align-items: center; } .cartao .foto { height: 108px; } .cartao .foto svg { width: 100%; height: auto; display: block; } .cartao p { margin: 0 0 12px; }
+.cartao .foto { display: grid; align-items: end; padding: 8px 8px 0; background: linear-gradient(#d9e9fa, #8fb6e0); border-radius: 10px; box-shadow: inset 0 0 0 1px #0b2f5a59, inset 0 2px 7px #0003; overflow: hidden; }
+.botoes { display: flex; flex-wrap: wrap; gap: 10px; } a.gel { color: #111; }
+.lixo { display: flex; flex-direction: column; overflow: hidden; }
+.arquivos { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); align-content: start; gap: 8px; padding: 16px 12px; }
+.arquivo { all: unset; box-sizing: border-box; padding: 6px 4px; border-radius: 8px; text-align: center; font-size: 12.5px; line-height: 1.25; overflow-wrap: anywhere; } .arquivo svg { display: block; width: 44px; height: 52px; margin: 0 auto 6px; filter: drop-shadow(0 2px 2px #0003); }
+.arquivo[aria-pressed="true"] { background: #d5e5fa; } .arquivo:focus-visible { outline: 2px solid var(--azul); }
+.fundo-lixo { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 62px; padding: 9px 14px; background: #eef2f7; border-top: 1px solid #c3c8cd; } .fundo-lixo p { margin: 0; } .fundo-lixo .gel { flex: none; }
+
+@media (max-width: 640px) {
+  .pensar { grid-template-columns: minmax(0, 1fr); gap: 18px; } .calc { width: 100%; max-width: 300px; margin: 0 auto; } .teclas button { height: 42px; font-size: 17px; } .partes button { padding: 9px 18px; font-size: 15px; }
+  .folha ul:not([class]) li { font-size: 16px; } .folha .ficha { grid-template-columns: 1fr; } .folha .ficha div { display: block; } h3 { font-size: 18px; }
+  .controles li { flex-direction: column; gap: 0; } .controles span { white-space: normal; } th, td { padding: 6px 7px; }
+  .visor-t { height: 270px; padding: 16px; } .visor-t p { font-size: 16px; } .faixas button { padding: 11px 14px; font-size: 15px; } .comandos button { width: 40px; height: 40px; } .comandos #t-tocar { width: 46px; height: 46px; }
+  #j-projetos .lado { overflow-x: auto; } #j-projetos .lado button { width: auto; flex: 1 0 auto; } #j-projetos .lado i { display: none; } .fundo-lixo { flex-direction: column; align-items: stretch; text-align: center; }
+  #j-contato:not(.copia) { height: auto !important; } .cartao p { font-size: 15px; }
+}

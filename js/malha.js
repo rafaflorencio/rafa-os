@@ -6,6 +6,13 @@ const Malha = (() => {
     const modelo = janela.cloneNode(true), originais = janela.querySelectorAll("svg");
     modelo.removeAttribute("id"); modelo.classList.remove("esticando"); modelo.classList.add("copia");
     modelo.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
+    // o vídeo vira uma foto do quadro atual
+    const videos = janela.querySelectorAll("video");
+    modelo.querySelectorAll("video").forEach((v, i) => {
+      const o = videos[i], img = new Image(), w = o.clientWidth, h = o.clientHeight; img.alt = ""; img.src = o.poster;
+      if (o.currentTime && w) { const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(o, 0, 0, w, h); img.src = c.toDataURL("image/jpeg", .8); }
+      img.style.cssText = `display:block;width:${w}px;height:${h}px;margin:0 auto;border-radius:8px`; v.replaceWith(img);
+    });
     modelo.querySelectorAll("input").forEach((e) => e.removeAttribute("name"));
     modelo.querySelectorAll("svg").forEach((s, i) => {
       const w = originais[i].clientWidth, h = originais[i].clientHeight, img = new Image(), solto = s.cloneNode(true);

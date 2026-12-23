@@ -1,0 +1,18 @@
+<p class="tipo">Site · Apps Script · testes de carga</p>
+<h2>Convite com confirmação e lista de presentes</h2>
+<p>Um convite interativo, de graça, com as respostas caindo numa planilha e presentes que não se repetem.</p>
+<dl class="ficha"><div><dt>Período</dt><dd>2026</dd></div><div><dt>Meu papel</dt><dd>Ideia, requisitos, decisões e testes</dd></div><div><dt>Ferramentas</dt><dd>HTML, Apps Script, Google Planilhas, GitHub Pages, Claude</dd></div></dl>
+<figure><video src="midia/convite.mp4" poster="midia/convite-capa.jpg" controls muted loop playsinline preload="none" class="em-pe" aria-label="Vídeo: convite sendo usado no celular"></video><figcaption>O convite em uso no celular. Nomes e dados do vídeo são de teste.</figcaption></figure>
+  <h3>O problema</h3>
+<p>Eu queria um convite no estilo dos apps de evento: bonito, com confirmação de presença e lista de presentes. Os que existiam eram em inglês, guardavam as respostas dentro do app e não impediam que duas pessoas escolhessem o mesmo presente.</p>
+<h3>O que eu decidi</h3>
+<ul><li><b>Site próprio e gratuito.</b> A página fica no GitHub Pages e as respostas vão para uma planilha do Google por meio de um Apps Script. Custo zero, e os dados ficam comigo.</li><li><b>O endereço só aparece para quem confirma.</b> Ele fica no script, e não no código do site, que é público.</li><li><b>O convidado é identificado pelo telefone.</b> Se responder de novo, a linha dele é atualizada em vez de duplicada.</li><li><b>Cada pessoa reserva um presente.</b> Quem muda para “não vou” libera o presente para outra pessoa.</li><li><b>Lembrete pelo Google Agenda ou por arquivo de calendário,</b> no lugar de SMS, que teria custo.</li></ul>
+<h3>O que deu errado no caminho</h3>
+<ul><li><b>Dois convidados podiam pegar o mesmo presente ao mesmo tempo.</b> Se as duas respostas chegassem juntas, as duas veriam o presente livre. A solução foi gravar uma resposta por vez e conferir o presente antes de gravar qualquer coisa.</li><li><b>Salvar o script não muda o que está no ar.</b> No Apps Script é preciso publicar uma nova versão a cada mudança. Isso entrou no passo a passo para não se perder de novo.</li></ul>
+<h3>Quem fez o quê</h3>
+<p>Projeto feito com IA (Claude). O código do site e do script foi gerado pela IA, sob minha direção. Meus foram a ideia, as regras (telefone como identificador, um presente por pessoa, endereço protegido), os testes de uso e a aceitação de cada versão.</p>
+<h3>Resultado</h3>
+<table><thead><tr><th>Indicador</th><th>Valor</th><th>Como medi</th></tr></thead><tbody><tr><td>Confirmações no mesmo segundo</td><td>12</td><td>Teste de carga com respostas simultâneas</td></tr><tr><td>Custo para rodar</td><td>R$ 0</td><td>GitHub Pages e Google Planilhas gratuitos</td></tr></tbody></table>
+<h3>O que eu faria diferente</h3>
+<ul><li>Testar no celular desde a primeira versão. Quase todo convidado abre pelo celular, e a largura da página precisou de ajuste depois.</li><li>Escrever as regras (quem pode trocar o quê, o que acontece se desistir) antes de pedir o código. Elas mudaram no caminho.</li></ul>
+<p class="nota">Limitação assumida: não há login. Quem tiver o link pode responder. Para uma festa entre amigos, é aceitável.</p>
