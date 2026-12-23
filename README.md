@@ -7,6 +7,7 @@ Site pessoal em formato de computador antigo, em HTML, CSS e JavaScript puros, s
 | `index.html` | estrutura e textos das janelas |
 | `css/os.css` | visual, TV de tubo e versão de celular |
 | `js/os.js` | ligar, janelas, menus e Dock |
+| `js/malha.js` | corta a janela em pedaços; usada ao minimizar e na janela gelatina |
 | `js/genio.js` | efeito ao minimizar |
 | `js/som.js` | som de ligar, sintetizado na hora |
 | `js/icones.js` | logo e ícones |
