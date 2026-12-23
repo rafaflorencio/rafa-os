@@ -85,9 +85,10 @@
       <section class="janela" id="j-ajustes" data-nome="ajustes" data-w="440" data-h="0" role="dialog" aria-label="ajustes" hidden>
         <div class="corpo listrado">
           <fieldset><legend>TV de tubo</legend>
-            <label><input type="radio" name="tv" value="forte"> forte, com as cores separando na borda</label>
-            <label><input type="radio" name="tv" value="leve"> leve, só as linhas</label>
+            <label><input type="radio" name="tv" value="forte"> forte, com chiado e cores separando</label>
+            <label><input type="radio" name="tv" value="leve"> leve, menos curva e sem chiado</label>
             <label><input type="radio" name="tv" value="nada"> desligada</label>
+            <small>curva do vidro neste computador: <b id="vidro-nivel"></b></small>
           </fieldset>
           <fieldset><legend>som</legend>
             <label><input type="checkbox" id="c-som"> tocar o som ao ligar</label>
@@ -113,7 +114,6 @@
   <div class="partida" id="partida" aria-hidden="true"><span class="uva"></span><span class="giro"></span></div>
 
   <!-- TV de tubo -->
-  <div class="tv lente" id="lente"></div>
   <!-- desligado -->
   <div class="desligado" id="desligado">
     <button id="ligar" type="button" aria-label="Ligar o computador">
@@ -123,8 +123,13 @@
     <button id="mudo" type="button"></button>
   </div>
 
-  <div class="tv grao"></div>
+  <!-- o cursor é desenhado aqui dentro, abaixo da lente: assim ele entorta junto com a imagem e o clique cai onde se vê -->
+  <div class="cursor" id="cursor" aria-hidden="true"><img class="seta" src="img/seta-3x.png" alt=""><img class="mao" src="img/mao-px.png" alt=""><img class="texto" src="img/texto-3x.png" alt=""><span class="bola"></span></div>
+  <div class="tv lente" id="lente"></div>
   <canvas class="tv linhas" id="linhas"></canvas>
+  <div class="tv onda"></div>
+  <div class="tv grao"></div>
+  <div class="tv chiado"></div>
   <div class="tv faixa"></div>
   <div class="tv vidro"></div>
   <div class="tv reflexo" id="reflexo"></div>

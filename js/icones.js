@@ -60,3 +60,11 @@ const MINI = {
   casa: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.500L1.500 8H3v6h10V8h1.500z" fill="#e9d3a8" stroke="#7b5a2c" stroke-linejoin="round"/><path d="M1 8.200L8 1.300l7 6.900" fill="none" stroke="#b23a2a" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round"/><path d="M6.500 14V9.500h3V14" fill="#8a5a2a"/></svg>`,
   chave: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.500 1.200a4 4 0 0 0-3.900 5.300L1.300 11.800a1.900 1.900 0 0 0 2.800 2.800l5.300-5.300a4 4 0 0 0 5.200-4.800L12.200 6.800 9.600 6.300 9.200 3.700l2.300-2.400z" fill="#c8d0d9" stroke="#56616d"/></svg>`
 };
+// bola colorida de espera: as pás giram, o brilho fica parado
+const BOLA = (() => {
+  const cores = ["#b46be0", "#5a34e0", "#2a55ea", "#1f9bf2", "#17cfe0", "#0d9c78", "#22d42c", "#74d81c", "#dccb1b", "#f08c1c", "#d62a1c", "#ee4aa0"];
+  const ponto = (g) => `${(16 + 15 * Math.cos(g)).toFixed(2)} ${(16 + 15 * Math.sin(g)).toFixed(2)}`;
+  const pas = cores.map((c, i) => { const a = i * Math.PI / 6 - Math.PI / 2, b = a + Math.PI / 6 + .02; return `<path fill="${c}" d="M16 16A11 11 0 0 1 ${ponto(a)}A15 15 0 0 1 ${ponto(b)}A11 11 0 0 0 16 16Z"/>`; }).join("");
+  return `<svg viewBox="0 0 32 32"><defs><radialGradient id="bola-s" cx=".5" cy=".42" r=".58"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient><linearGradient id="bola-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs>
+    <g class="pas">${pas}</g><circle cx="16" cy="16" r="15" fill="url(#bola-s)"/><path d="M2.800 14.500a13.200 13.200 0 0 1 26.400 0Q16 20 2.800 14.500z" fill="url(#bola-b)"/></svg>`;
+})();

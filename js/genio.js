@@ -56,7 +56,6 @@ const Genio = (() => {
     const rel = (r) => ({ left: r.left - base.left, top: r.top - base.top, width: r.width, height: r.height });
     const cx = rel(caixa), al = rel(alvo), grupo = document.createElement("div");
     camada.append(grupo);
-    document.body.classList.add("mexendo");
     const corte = fatiar(janela, cx, grupo);
     quadro(corte, cx, al, volta ? 1 : 0);
     janela.style.visibility = "hidden";
@@ -68,7 +67,7 @@ const Genio = (() => {
         const k = mistura(t, t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t), .6);   // sai e chega macio
         quadro(corte, cx, al, volta ? 1 - k : k);
         if (t < 1) return requestAnimationFrame(passo);
-        janela.style.visibility = ""; grupo.remove(); document.body.classList.remove("mexendo");
+        janela.style.visibility = ""; grupo.remove();
         fim();
       });
     });
