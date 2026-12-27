@@ -9,6 +9,9 @@ const Som = (() => {
     { t: 0.42, d: 1.5, v: .8, f: [110.00, 220.00, 277.18, 329.63, 415.30] },
     { t: 1.15, d: 3.4, v: 1.0, f: [82.41, 164.81, 246.94, 329.63, 415.30, 493.88, 739.99] }
   ];
+  // volume sentido pelo ouvido, não em linha reta
+  const nivel = (c, v) => { const g = c.createGain(); g.gain.value = Math.pow(v, 1.6) * 1.75; g.connect(c.destination); return g; };
+  const abre = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); return ctx; };
   function montar(c, destino) {
     const t0 = c.currentTime + .05;
     const sai = c.createGain(); sai.gain.value = .5;
@@ -38,11 +41,17 @@ const Som = (() => {
   }
   return {
     montar,
-    tocar() {
+    tocar(v = .7) {
+      try { const c = abre(); montar(c, nivel(c, v)); } catch (e) { /* sem áudio, o site segue mudo */ }
+    },
+    // estalo curto ao soltar o volume, para ouvir quanto ficou
+    toque(v) {
       try {
-        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-        ctx.resume(); montar(ctx, ctx.destination);
-      } catch (e) { /* sem áudio, o site segue mudo */ }
+        const c = abre(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + .01;
+        o.type = "triangle"; o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(300, t + .07);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + .13);
+        o.connect(g); g.connect(nivel(c, v)); o.start(t); o.stop(t + .15);
+      } catch (e) { /* idem */ }
     }
   };
 })();

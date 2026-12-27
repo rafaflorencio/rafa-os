@@ -63,17 +63,18 @@
     j.addEventListener("pointerdown", () => focar(j));
     arrastar(j, $(".titulo", j));
   });
-  function focar(j) {
+  function focar(j, subir = true) {
     if (ativa !== j) {
       ativa?.classList.remove("ativa");
       ativa = j; j?.classList.add("ativa");
       $("#nome-app").textContent = j ? j.dataset.nome : "mesa";
     }
-    if (j) j.style.zIndex = ++topo;
+    if (j && subir) j.style.zIndex = ++topo;
   }
-  function proxima() {
-    const abertas = JANELAS.filter((j) => !j.hidden && !guardadas.has(j)).sort((a, b) => b.style.zIndex - a.style.zIndex);
-    focar(abertas[0] || null);
+  // quem está saindo entrega o foco já no começo: a sombra forte passa para a de trás enquanto a da frente some
+  function proxima(saindo) {
+    const abertas = JANELAS.filter((j) => j !== saindo && !j.hidden && !guardadas.has(j)).sort((a, b) => b.style.zIndex - a.style.zIndex);
+    focar(abertas[0] || null, false);
   }
   // no vidro curvo da TV, o que está perto da borda vira um pouco para trás
   function inclinar(j) {
@@ -110,10 +111,11 @@
     soltarGelatina(j); j.dispatchEvent(new Event("parou"));
     if (!calmo.matches) {
       ocupadas.add(j); const t = j.style.transform;
+      proxima(j); j.classList.add("ativa");  // até sumir, ela continua com cara de janela da frente
       await j.animate([{ opacity: 1, transform: t || "none", easing: "ease-out" }, { opacity: 1, transform: `${t} scale(1.018)`, offset: .3, easing: "ease-in" }, { opacity: 0, transform: `${t} scale(.9)` }], 230).finished;
-      ocupadas.delete(j);
+      ocupadas.delete(j); if (ativa !== j) j.classList.remove("ativa");
     }
-    j.hidden = true; j.classList.remove("grande"); proxima(); marcar();
+    j.hidden = true; j.classList.remove("grande"); if (ativa === j || !ativa) proxima(); marcar();
   }
   // triângulo embaixo do ícone de quem está aberto
   function marcar() { $$(".dock [data-app]").forEach((b) => { const a = APPS[b.dataset.app].janela; b.classList.toggle("rodando", !!a && !$("#" + a).hidden); }); }
@@ -137,11 +139,11 @@
       const alvo = $(".ico", mini).getBoundingClientRect();
       const l = getComputedStyle(mini).width, v = getComputedStyle(dock).columnGap;
       mini.animate([{ width: 0, flexBasis: 0, marginLeft: "-" + v }, { width: l, flexBasis: l, marginLeft: 0 }], M.firme);
-      mexendo(j, true); await Genio.correr(j, caixa, alvo, false, devagar ? 4400 : 760); mexendo(j, false);
+      mexendo(j, true); const indo = Genio.correr(j, caixa, alvo, false, devagar ? 4400 : 760); proxima(); await indo; mexendo(j, false);
       mini.classList.remove("chegando");
       $(".ico", mini).animate([{ transform: "scale(.7)" }, { transform: "none" }], M.pula);
     }
-    j.hidden = true; ocupadas.delete(j); proxima(); mini.focus({ preventScroll: true });
+    j.hidden = true; ocupadas.delete(j); if (ativa === j || !ativa) proxima(); mini.focus({ preventScroll: true });
   }
   async function restaurar(j) {
     if (ocupadas.has(j)) return;
@@ -278,20 +280,27 @@
 
   /* ---------- barra de menu ---------- */
   const MENUS = [
-    { rot: UVA("gel", "menu"), aria: "Menu da uva", itens: [["Sobre mim", () => abrir($("#j-sobre"))], ["Ajustes…", () => abrir($("#j-ajustes"))], null, ["Reiniciar…", () => reiniciar()], ["Desligar…", () => desligar()]] },
+    { rot: UVA("currentColor", "menu"), aria: "Menu da uva", itens: [["Sobre mim", () => abrir($("#j-sobre"))], ["Ajustes…", () => abrir($("#j-ajustes"))], null, ["Reiniciar…", () => reiniciar()], ["Desligar…", () => desligar()]] },
     { rot: `<b id="nome-app">mesa</b>`, itens: [["Minimizar", () => ativa && minimizar(ativa), () => ativa], ["Fechar janela", () => ativa && fechar(ativa), () => ativa]] },
-    { rot: "Visualizar", itens: [["TV forte", () => tv("forte"), 0, () => corpo.dataset.tv === "forte"], ["TV leve", () => tv("leve"), 0, () => corpo.dataset.tv === "leve"], ["TV desligada", () => tv("nada"), 0, () => corpo.dataset.tv === "nada"], null, ...[["aurora", "aurora"], ["galaxia", "galáxia"], ["mar", "mar"]].map(([id, nome]) => [`Fundo: ${nome}`, () => fundo(id), 0, () => corpo.dataset.fundo === id])] }
+    { rot: "Visualizar", itens: [["TV forte", () => tv("forte"), 0, () => corpo.dataset.tv === "forte"], ["TV leve", () => tv("leve"), 0, () => corpo.dataset.tv === "leve"], ["TV desligada", () => tv("nada"), 0, () => corpo.dataset.tv === "nada"], null, ...[["aurora", "aurora"], ["galaxia", "galáxia"], ["mar", "mar"]].map(([id, nome]) => [`Fundo: ${nome}`, () => fundo(id), 0, () => corpo.dataset.fundo === id])] },
+    { rot: "Ir", cls: "largo", itens: Object.entries(APPS).map(([id, a]) => [a.nome, () => abrir($("#" + a.janela), $(`[data-app="${id}"] .ico`, dock))]) },
+    { rot: "Janela", cls: "largo", itens: () => { const l = JANELAS.filter((j) => !j.hidden || guardadas.has(j)); return l.length ? l.map((j) => [j.dataset.nome, () => { if (guardadas.has(j)) restaurar(j); else focar(j); }, 0, () => j === ativa]) : [["nenhuma aberta", null, () => false]]; } },
+    { lado: 1, id: "rede", cls: "largo", rot: "", itens: () => [[navigator.onLine ? "Internet: conectada" : "Internet: sem conexão", null, () => false]] },
+    { lado: 1, id: "som", rot: "", painel: painelSom },
+    { lado: 1, id: "bateria", rot: "", escondido: 1, itens: () => textoBateria().map((t) => [t, null, () => false]) },
+    { lado: 1, id: "hora", rot: "", painel: painelMes }
   ];
   const barra = $("#barra");
-  barra.innerHTML = `<span class="fundo"></span>` + MENUS.map((m, i) => `<div class="menu"><button type="button" aria-haspopup="menu" aria-expanded="false" data-m="${i}" ${m.aria ? `aria-label="${m.aria}"` : ""}>${m.rot}</button><div class="lista" role="menu" hidden></div></div>`).join("") +
-    `<span class="vao"></span><button type="button" id="som" class="som"></button><time id="hora"></time>`;
+  barra.innerHTML = `<span class="fundo"></span>` + MENUS.map((m, i) => `${m.lado && !MENUS[i - 1].lado ? '<span class="vao"></span>' : ""}<div class="menu ${m.cls || ""} ${m.lado ? "estado" : ""}" ${m.escondido ? "hidden" : ""}><button type="button" ${m.id ? `id="${m.id}"` : ""} aria-haspopup="${m.painel ? "dialog" : "menu"}" aria-expanded="false" data-m="${i}" ${m.aria ? `aria-label="${m.aria}"` : ""}>${m.rot}</button><div class="lista" role="${m.painel ? "group" : "menu"}" hidden></div></div>`).join("");
   let menuAberto = null;
   function fecharMenu() { if (!menuAberto) return; menuAberto.setAttribute("aria-expanded", "false"); const l = menuAberto.nextElementSibling; menuAberto = null;
     if (calmo.matches) l.hidden = true; else l.animate([{ opacity: 1 }, { opacity: 0 }], 160).finished.then(() => { if (menuAberto?.nextElementSibling !== l) l.hidden = true; }); }
   function abrirMenu(b) {
     fecharMenu(); menuAberto = b; b.setAttribute("aria-expanded", "true");
     const l = b.nextElementSibling; l.hidden = false; l.replaceChildren();
-    MENUS[b.dataset.m].itens.forEach((it) => {
+    const m = MENUS[b.dataset.m];
+    if (m.painel) return m.painel(l);
+    (typeof m.itens === "function" ? m.itens() : m.itens).forEach((it) => {
       if (!it) return l.append(document.createElement("hr"));
       const o = document.createElement("button"); o.type = "button"; o.setAttribute("role", "menuitem");
       o.textContent = (it[3]?.() ? "✓ " : "") + it[0]; o.disabled = it[2] ? !it[2]() : false;
@@ -304,8 +313,9 @@
     });
   }
   $$("[data-m]", barra).forEach((b) => {
-    b.addEventListener("click", () => (menuAberto === b ? fecharMenu() : abrirMenu(b)));
-    b.addEventListener("pointerenter", (e) => { if (menuAberto && menuAberto !== b && e.pointerType === "mouse") abrirMenu(b); });
+    let abriu = 0;                         // já abriu só de passar o mouse: o clique que vem logo depois não pode fechar
+    b.addEventListener("click", () => { if (menuAberto !== b) abrirMenu(b); else if (performance.now() - abriu > 450) fecharMenu(); });
+    b.addEventListener("pointerenter", (e) => { if (menuAberto && menuAberto !== b && e.pointerType === "mouse") { abrirMenu(b); abriu = performance.now(); } });
   });
   document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".menu")) fecharMenu(); });
   document.addEventListener("keydown", (e) => {
@@ -315,21 +325,74 @@
       o[(k + (e.key === "ArrowDown" ? 1 : -1) + o.length) % o.length]?.focus();
     }
   });
-  const hora = () => { $("#hora").textContent = new Date().toLocaleString("pt-BR", { weekday: "short", hour: "2-digit", minute: "2-digit" }).replace(".", "").replace(",", ""); };
-  hora(); setInterval(hora, 10000);
+  // dia e hora: por extenso quando cabe
+  const curto = matchMedia("(max-width: 900px)"), data = (d, o) => d.toLocaleDateString("pt-BR", o);
+  function hora() {
+    const d = new Date(), h = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }), dia = data(d, { weekday: "short" }).replace(".", "");
+    const t = pequeno.matches ? `${dia} ${h}` : curto.matches ? `${dia} ${d.getDate()} ${data(d, { month: "short" }).replace(".", "")} ${h}` : `${data(d, { weekday: "long", day: "numeric", month: "long" })} \u00a0${h}`;
+    if ($("#hora").textContent !== t) $("#hora").textContent = t;
+  }
+  hora(); setInterval(hora, 5000); curto.addEventListener("change", hora); pequeno.addEventListener("change", hora);
+  function painelMes(l) {
+    const hoje = new Date(), v = new Date(hoje.getFullYear(), hoje.getMonth(), 1), caixa = document.createElement("div"); caixa.className = "mes"; l.append(caixa);
+    const mostrar = () => {
+      const n = new Date(v.getFullYear(), v.getMonth() + 1, 0).getDate(), este = v.getFullYear() === hoje.getFullYear() && v.getMonth() === hoje.getMonth();
+      $("b", caixa).textContent = data(v, { month: "long", year: "numeric" });
+      $(".dias", caixa).innerHTML = "DSTQQSS".split("").map((x) => `<i>${x}</i>`).join("") + "<span></span>".repeat(v.getDay()) + Array.from({ length: n }, (_, i) => `<span${este && i + 1 === hoje.getDate() ? ' class="hoje" aria-current="date"' : ""}>${i + 1}</span>`).join("");
+    };
+    caixa.innerHTML = `<header><button type="button" aria-label="Mês anterior">‹</button><b aria-live="polite"></b><button type="button" aria-label="Próximo mês">›</button></header><div class="dias"></div>`;
+    $$("button", caixa).forEach((b, i) => { b.onclick = () => { v.setMonth(v.getMonth() + (i ? 1 : -1)); mostrar(); }; }); mostrar();
+  }
+  // internet: o navegador só diz se há conexão, não o sinal
+  function rede() {
+    const on = navigator.onLine;
+    $("#rede").innerHTML = `<svg viewBox="0 0 20 16" aria-hidden="true" ${on ? "" : 'opacity=".35"'}><g fill="none" stroke="currentColor" stroke-width="1.900"><path d="M1.800 6.200a11.600 11.600 0 0 1 16.400 0M4.700 9.100a7.500 7.500 0 0 1 10.600 0M7.500 11.900a3.500 3.500 0 0 1 5 0"/></g><circle cx="10" cy="14" r="1.500" fill="currentColor"/></svg>`;
+    $("#rede").setAttribute("aria-label", on ? "Internet conectada" : "Sem internet");
+  }
+  rede(); ["online", "offline"].forEach((t) => addEventListener(t, rede));
+  // bateria: só o Chrome, o Edge e parentes contam; nos outros o ícone não aparece
+  let pilha = null;
+  const tempo = (s) => { const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`; };
+  function textoBateria() {
+    const p = Math.round(pilha.level * 100), cheia = p === 100 && pilha.charging, falta = pilha.charging ? pilha.chargingTime : pilha.dischargingTime;
+    return [`Bateria: ${p}%`, cheia ? "Na tomada, carga completa" : pilha.charging ? "Carregando" : "Usando a bateria", ...(!cheia && Number.isFinite(falta) && falta > 0 ? [pilha.charging ? `Completa em ${tempo(falta)}` : `Restam ${tempo(falta)}`] : [])];
+  }
+  function bateria() {
+    const n = pilha.level, b = $("#bateria"), raio = "M12.600 2.600L7.800 8.700h3l-1 4.700 5-6.300h-3.100z";
+    b.innerHTML = `<span class="carga">${Math.round(n * 100)}%</span><svg class="pilha" viewBox="0 0 25 16" aria-hidden="true"><rect x="1" y="3" width="20" height="10" rx="1.800" fill="none" stroke="currentColor" stroke-width="1.400"/><path d="M22.600 6v4q1.700-.5 1.700-2t-1.700-2z" fill="currentColor"/><rect x="2.900" y="4.900" width="${(16.200 * n).toFixed(1)}" height="6.200" fill="${n <= .2 && !pilha.charging ? "#d8281c" : "currentColor"}"/>${pilha.charging ? `<path d="${raio}" fill="currentColor" stroke="var(--barra)" stroke-width="2.400" paint-order="stroke" stroke-linejoin="round"/>` : ""}</svg>`;
+    b.setAttribute("aria-label", textoBateria().join(". "));
+  }
+  navigator.getBattery?.().then((p) => {
+    pilha = p; bateria(); $("#bateria").parentNode.hidden = false; curvarTudo();
+    ["levelchange", "chargingchange"].forEach((t) => p.addEventListener(t, bateria));
+  }).catch(() => { /* sem permissão: segue sem bateria */ });
 
   /* ---------- som ---------- */
-  let comSom = guarda.ler("som", "1") === "1";
+  // a página não enxerga o volume do computador: este é o volume dos sons do próprio site
+  let comSom = guarda.ler("som", "1") === "1", volume = Math.min(1, Math.max(.05, +guarda.ler("volume", "0.7") || .7));
   function som(v) {
-    comSom = v; guarda.por("som", v ? "1" : "0");
-    $("#som").innerHTML = `<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 5.500h3.500L9 1.500v13L4.500 10.500H1z" fill="currentColor"/>${v ? '<path d="M12 5q2 3 0 6M14.500 3q3.500 5 0 10" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/>' : '<path d="M12.500 5.500l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/>'}</svg>`;
-    $("#som").setAttribute("aria-label", v ? "Som ligado. Desligar" : "Som desligado. Ligar");
+    comSom = v; guarda.por("som", v ? "1" : "0"); guarda.por("volume", volume.toFixed(2));
+    const ondas = ["M12 5.600q1.700 2.400 0 4.800", "M14.300 3.800q3.100 4.200 0 8.400", "M16.600 2q4.500 6 0 12"].filter((_, i) => volume > i / 3).join("");
+    $("#som").innerHTML = `<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 5.500h3.500L9 1.500v13L4.500 10.500H1z" fill="currentColor"/>${v ? `<path d="${ondas}" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/>` : '<path d="M12.500 5.500l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/>'}</svg>`;
+    $("#som").setAttribute("aria-label", v ? `Volume do site: ${Math.round(volume * 100)}%` : "Site sem som");
     $("#mudo").textContent = v ? "com som" : "sem som"; $("#mudo").setAttribute("aria-label", v ? "Vai ligar com som. Trocar para mudo" : "Vai ligar sem som. Trocar para com som");
     $("#c-som").checked = v;
   }
-  $("#som").onclick = $("#mudo").onclick = () => som(!comSom);
+  function painelSom(l) {
+    const c = document.createElement("div"); c.className = "volume"; c.tabIndex = 0; c.innerHTML = "<span></span><i></i>";
+    [["role", "slider"], ["aria-orientation", "vertical"], ["aria-label", "Volume dos sons do site"], ["aria-valuemin", 0], ["aria-valuemax", 100]].forEach(([a, v]) => c.setAttribute(a, v)); l.append(c);
+    const ir = (v) => { v = Math.min(1, Math.max(0, v)); if (v > .04) volume = v; som(v > .04); c.style.setProperty("--v", comSom ? volume : 0); c.setAttribute("aria-valuenow", comSom ? Math.round(volume * 100) : 0); };
+    ir(comSom ? volume : 0);
+    c.onpointerdown = (e) => {
+      if (e.button) return; e.preventDefault(); c.focus({ preventScroll: true });
+      const r = $("span", c).getBoundingClientRect(), leva = (m) => ir((r.bottom - pos(m)[1]) / r.height), solta = () => { removeEventListener("pointermove", leva); removeEventListener("pointerup", solta); removeEventListener("pointercancel", solta); if (comSom) Som.toque(volume); };
+      leva(e); addEventListener("pointermove", leva); addEventListener("pointerup", solta); addEventListener("pointercancel", solta);
+    };
+    c.onkeydown = (e) => { const d = { ArrowUp: .1, ArrowRight: .1, ArrowDown: -.1, ArrowLeft: -.1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); ir((comSom ? volume : 0) + d); if (comSom) Som.toque(volume); };
+  }
+  $("#mudo").onclick = () => som(!comSom);
   $("#c-som").onchange = (e) => som(e.target.checked);
-  $("#b-ouvir").onclick = () => Som.tocar();
+  $("#b-ouvir").onclick = () => Som.tocar(volume);
   som(comSom);
 
   /* ---------- mesa viva ---------- */
@@ -479,7 +542,7 @@
     // barra de menu com o mesmo arco (o fundo é recortado, os botões descem junto)
     const barra = $("#barra"), L = mesa.clientWidth, alt = barra.offsetHeight;
     $(".fundo", barra).style.clipPath = ey ? `path("M0 0H${L}V${alt + ey}Q${L / 2} ${alt - ey} 0 ${alt + ey}Z")` : "none";
-    [...barra.querySelectorAll(".menu > button, .som, time")].forEach((e) => {
+    [...barra.querySelectorAll(".menu > button")].forEach((e) => {
       e.style.transform = ""; const q = e.getBoundingClientRect(), nx = (q.left + q.width / 2 - r.left) / W * 2 - 1;
       e.style.transform = `translateY(${(ey * nx * nx).toFixed(1)}px) rotate(${(Math.atan(4 * ey * nx / W) * 180 / Math.PI).toFixed(2)}deg)`;
       if (e.nextElementSibling?.matches(".lista")) e.nextElementSibling.style.marginTop = (ey * nx * nx).toFixed(1) + "px";
@@ -546,7 +609,7 @@
   /* ---------- mouse ---------- */
   // O cursor é o do sistema, com outra imagem: nunca atrasa. Em troca, com a lente ligada o que se vê num ponto
   // está, na página, alguns pixels para o lado (mais perto dos cantos). Aqui o clique é levado para o que se vê.
-  const INTERATIVO = "button, a, label, input, .solto, .titulo, .app";
+  const INTERATIVO = "button, a, label, input, .solto, .titulo, .app, .volume";
   function pos(e) {
     const x = e.clientX, y = e.clientY;
     if (!e.isTrusted || !corpo.classList.contains("com-lente")) return [x, y];
@@ -573,7 +636,7 @@
 
   let esperando = 0, tBola = null, quadros = [], bola = 0, debaixo = null, marcado = null, rato = null;
   function tipoCursor(alvo) {
-    if (alvo?.closest?.("button:not(:disabled), a, label, input, .solto")) return "mao";
+    if (alvo?.closest?.("button:not(:disabled), a, label, input, .solto, .volume")) return "mao";
     return alvo?.closest?.(".folha :is(p, h2, h3, li, dt, dd, td, th)") ? "texto" : "seta";
   }
   // quem dá o cursor é o CSS. Aqui só entra a bola de espera e a correção da lente, perto dos cantos,
@@ -662,7 +725,7 @@
   const jaLigado = () => { try { return sessionStorage.getItem("rafa-os-ligado"); } catch { return null; } };
   const estado = (e) => { corpo.dataset.estado = e; mesa.inert = e !== "pronto"; procurar(); };
   async function ligar() {
-    if (comSom) Som.tocar();
+    if (comSom) Som.tocar(volume);
     estado("partindo"); await espera(calmo.matches ? 700 : 3300);
     estado("pronto"); curvarTudo(); lembra(true); await espera(calmo.matches ? 0 : 650);
     if (!JANELAS.some((j) => !j.hidden)) abrir($("#j-sobre"), $('[data-app="sobre"] .ico'));

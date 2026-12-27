@@ -1,6 +1,7 @@
 /* rafa-os */
 /* sem herança, a lupa do Dock não recalcula o desenho de cada ícone a cada quadro */
 @property --z { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --l1 { syntax: "<color>"; inherits: true; initial-value: #c6cacf; } @property --l2 { syntax: "<color>"; inherits: true; initial-value: #a4a9af; } @property --l3 { syntax: "<color>"; inherits: true; initial-value: #fff; }
 :root { --fonte: "Lucida Grande", "Open Sans", "Segoe UI", sans-serif; --azul: #2f74d0; --dock: 58px; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; background: #050607; overflow: hidden; overscroll-behavior: none; }
@@ -23,14 +24,14 @@ body:not([data-fundo="aurora"]) .fundo-vivo { display: block; } body:not([data-f
 .laco { position: absolute; z-index: 5; border: 1px solid #ffffffc0; background: #ffffff30; border-radius: 3px; pointer-events: none; }
 
 /* barra de menu */
-.barra { position: absolute; inset: 0 0 auto; height: 31px; z-index: 9000; display: flex; align-items: stretch; padding: 3px calc(var(--kx, 0px) + 18px); font-size: 13.5px; }
-.barra .fundo { position: absolute; inset: 0 0 calc(var(--ky, 0px) * -1 - 1px); background: linear-gradient(#fffffff7, #f3f5f8f0 50%, #e4e8edeb); }
+.barra { position: absolute; inset: 0 0 auto; --barra: #dedede; height: 29px; z-index: 9000; display: flex; align-items: stretch; padding: 2px calc(var(--kx, 0px) + 16px) 3px; font-size: 13.5px; color: #0c0c0c; }
+.barra .fundo { position: absolute; inset: 0 0 calc(var(--ky, 0px) * -1 - 1px); background: linear-gradient(#0000 calc(100% - 1px), #0000006b calc(100% - 1px)), linear-gradient(#fdfdfdeb, #ececece0 45%, #cbcbcbd9); }
 .menu { position: relative; display: flex; }
-.menu > button, .som { all: unset; position: relative; display: flex; align-items: center; padding: 0 11px; margin: 1px 0; border-radius: 6px; cursor: default; white-space: nowrap; }
-.menu > button svg { height: 20px; width: 17px; display: block; }
-.menu > button[aria-expanded="true"] { background: linear-gradient(#64a3f2, var(--azul)); color: #fff; }
-.menu > button:focus-visible, .som:focus-visible { outline: 2px solid var(--azul); outline-offset: -2px; }
-.som:active svg { transform: scale(.86); } .som svg { transition: transform var(--mola-pula); }
+.menu > button { all: unset; position: relative; display: flex; align-items: center; padding: 0 11px; margin: 1px 0; border-radius: 5px; cursor: default; white-space: nowrap; text-shadow: 0 1px #ffffff80; }
+.menu > button svg { height: 19px; width: 16px; display: block; }
+.estado > button { padding: 0 8px; font-variant-numeric: tabular-nums; } .estado > button svg { height: 16px; width: 20px; } .estado > button .pilha { width: 25px; } .carga { margin-right: 5px; font-size: 12.5px; }
+.menu > button[aria-expanded="true"] { background: linear-gradient(#64a3f2, var(--azul)); color: #fff; text-shadow: none; --barra: #4a8ae0; }
+.menu > button:focus-visible { outline: 2px solid var(--azul); outline-offset: -2px; }
 .lista { position: absolute; top: calc(100% + 3px); left: 0; min-width: 210px; padding: 5px; background: #f8f9fbf7; border-radius: 10px; box-shadow: 0 0 0 .5px #0005, 0 12px 30px #0006, 0 2px 6px #0003; }
 .lista button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 4px 14px; border-radius: 6px; cursor: default; }
 .lista button:hover, .lista button:focus-visible { background: linear-gradient(#64a3f2, var(--azul)); color: #fff; }
@@ -38,8 +39,11 @@ body:not([data-fundo="aurora"]) .fundo-vivo { display: block; } body:not([data-f
 .lista button:disabled { color: #9a9fa5; background: none; }
 .lista hr { border: 0; border-top: 1px solid #0000001f; margin: 5px 14px; }
 .vao { flex: 1; }
-.som svg { width: 20px; height: 15px; }
-.barra time { position: relative; align-self: center; padding: 0 6px; white-space: nowrap; }
+.estado .lista { left: auto; right: 0; } .estado .lista button:disabled { color: #4c5157; }
+.volume { width: 22px; margin: 2px auto; padding: 9px 0; touch-action: none; border-radius: 6px; } .volume span { position: relative; display: block; width: 6px; height: 104px; margin: auto; border-radius: 9px; background: linear-gradient(0deg, var(--azul) calc(var(--v) * 100%), #c3c7cb 0); box-shadow: inset 0 1px 2px #0007, 0 1px #fff; }
+.volume i { position: absolute; left: 50%; bottom: calc(5px + 2px + 9px + var(--v) * 104px); width: 17px; height: 17px; translate: -50% 50%; border-radius: 50%; background: linear-gradient(#fff, #d3d7db); box-shadow: 0 0 0 .75px #0008, 0 1px 3px #0006; } .lista:has(.volume) { min-width: 34px; left: 50%; right: auto; translate: -50% 0; } .volume:focus-visible { outline: 2px solid var(--azul); }
+.mes { width: 224px; padding: 5px 7px 7px; } .mes header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; } .lista .mes button { width: 28px; padding: 0 0 2px; text-align: center; font-size: 19px; line-height: 24px; }
+.dias { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 13px; line-height: 28px; font-variant-numeric: tabular-nums; } .dias i { font-style: normal; font-size: 11px; color: #6a7077; } .hoje { width: 28px; margin: auto; border-radius: 50%; background: linear-gradient(#64a3f2, var(--azul)); color: #fff; font-weight: 600; }
 
 /* ícones */
 .app { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: block; text-align: center; }
@@ -93,14 +97,16 @@ body:not([data-fundo="aurora"]) .fundo-vivo { display: block; } body:not([data-f
 .janela { position: absolute; display: flex; flex-direction: column; min-height: 0; border-radius: 12px; border: 1px solid #50565c; padding: 0 8px;
   background: repeating-linear-gradient(90deg, #ffffff12 0 1px, #0000 1px 3px, #00000008 3px 4px), linear-gradient(#eceef0, #c3c7cb 34px, #cfd2d6 60%, #b3b7bb);
   box-shadow: inset 0 1px #fff, 0 6px 16px #0005; }
-.janela.ativa { box-shadow: inset 0 1px #fff, 0 18px 44px #00000080, 0 4px 12px #0005; }
+/* a sombra da janela da frente é uma camada à parte: aparece e some por opacidade, sem redesenhar o borrão */
+.janela::before { content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: 12px; box-shadow: 0 18px 44px #00000080, 0 4px 12px #0005; opacity: 0; transition: opacity .32s ease-out; pointer-events: none; }
+.janela.ativa::before { opacity: 1; } .janela.copia::before { display: none; }
 .esticando { transition: left var(--mola), top var(--mola), width var(--mola), height var(--mola); }
 .janela.grande:not(.copia) { left: calc(var(--kx, 0px) + 10px) !important; top: calc(var(--ky, 0px) + 40px) !important; width: calc(100% - var(--kx, 0px) * 2 - 20px) !important; height: calc(100% - var(--ky, 0px) - var(--dock) - 80px) !important; }
 .titulo { flex: none; position: relative; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 13.5px; text-shadow: 0 1px #fff9; touch-action: none; cursor: default; }
-.titulo b { font-weight: 600; }
+.titulo b { font-weight: 600; transition: color .25s; }
 .janela:not(.ativa) .titulo b { color: #6a7077; }
 .luzes { position: absolute; left: 4px; top: 50%; translate: 0 -50%; display: flex; gap: 8px; }
-.luzes button { all: unset; position: relative; width: 14px; height: 14px; border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 50% 108%, var(--l3), #0000 58%), linear-gradient(var(--l2), var(--l1)); box-shadow: inset 0 0 0 .75px #0006, inset 0 1px 2px #0004, 0 1px #ffffffa0; }
+.luzes button { all: unset; position: relative; width: 14px; height: 14px; border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 50% 108%, var(--l3), #0000 58%), linear-gradient(var(--l2), var(--l1)); box-shadow: inset 0 0 0 .75px #0006, inset 0 1px 2px #0004, 0 1px #ffffffa0; transition: --l1 .25s, --l2 .25s, --l3 .25s; }
 .luzes button::before { content: ""; position: absolute; inset: -8px -4px; }
 .luzes button::after { content: ""; position: absolute; left: 3px; right: 3px; top: 1.2px; height: 4.5px; border-radius: 50%; background: linear-gradient(#ffffffe6, #ffffff1a); }
 .luzes svg { position: absolute; inset: 1px; width: 12px; height: 12px; fill: none; stroke: #000000a6; stroke-width: 1.5; stroke-linecap: round; opacity: 0; transition: opacity .12s; }
@@ -195,7 +201,7 @@ html [data-cur="seta"] { cursor: url(../img/seta.png) 1 1, default !important; c
 /* Safari e Firefox: a franja vermelha e azul vem por sombra */
 body:not(.com-lente)[data-tv="forte"] .atalhos .ico > img:first-child { filter: drop-shadow(-1.500px 0 #ff3b5c8c) drop-shadow(1.500px 0 #20d5ff8c); }
 body:not(.com-lente)[data-tv="forte"] .atalhos .rot { text-shadow: -1.300px 0 #ff3b5cb0, 1.300px 0 #20d5ffb0, 0 1px 3px #000c; }
-body:not(.com-lente)[data-tv="forte"] :is(.barra time, .menu > button) { text-shadow: -.8px 0 #ff3b5c80, .8px 0 #20b5ff80; }
+body:not(.com-lente)[data-tv="forte"] .menu > button { text-shadow: -.8px 0 #ff3b5c80, .8px 0 #20b5ff80; }
 [data-estado="pronto"][data-tv="forte"] .faixa { display: block; inset: -30% 0 auto; height: 26%; background: linear-gradient(#fff0, #ffffff1c 60%, #fff0); opacity: 0; }
 
 /* ligar */
@@ -225,7 +231,7 @@ body:not(.com-lente)[data-tv="forte"] :is(.barra time, .menu > button) { text-sh
 /* celular: cada app em tela cheia, Dock embaixo */
 @media (max-width: 640px) {
   :root { --dock: 42px; }
-  .barra { height: 38px; padding: 2px calc(var(--kx, 0px) + 10px); } .menu > button { padding: 0 9px; } .lista button { padding: 11px 18px; font-size: 15px; }
+  .barra { height: 38px; padding: 2px calc(var(--kx, 0px) + 10px); } .menu > button { padding: 0 7px; } .menu.largo, .carga { display: none; } .estado > button { padding: 0 6px; } .lista button { padding: 11px 18px; font-size: 15px; }
   .janela:not(.copia) { left: 6px !important; top: 44px !important; width: calc(100% - 12px) !important; height: calc(100% - 44px - var(--dock) - 40px) !important; }
   #j-ajustes:not(.copia) { height: auto !important; }
   .titulo { height: 42px; font-size: 15px; } .luzes { gap: 15px; left: 7px; } .luzes button { width: 20px; height: 20px; } .luzes button::before { inset: -12px -8px; } .luzes button::after { height: 6.500px; left: 4px; right: 4px; } .luzes svg { width: 18px; height: 18px; }
