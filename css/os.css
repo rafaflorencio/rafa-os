@@ -67,7 +67,7 @@ body:not([data-fundo="aurora"]) .fundo-vivo { display: block; } body:not([data-f
 @media (max-width: 1180px) { .solto { display: none; } }
 
 /* Dock: prateleira de metal. Os ícones ficam em pé nela e o reflexo aparece no tampo */
-.dock { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 8000; display: flex; align-items: flex-end; gap: 10px; height: calc(var(--dock) + 15px); padding: 0 38px 15px; max-width: 100%; }
+.dock { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 8000; display: flex; align-items: flex-end; --vao: 10px; gap: var(--vao); height: calc(var(--dock) + 15px); padding: 0 38px 15px; max-width: 100%; }
 .dock::before { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--dock) * .5 + 15px); clip-path: polygon(26px 0, calc(100% - 26px) 0, 100% calc(100% - 4px), 100% 100%, 0 100%, 0 calc(100% - 4px));
   background: linear-gradient(#0000 calc(100% - 4px), #f9fbfd calc(100% - 4px), #aab4be), linear-gradient(100deg, #fff0 20%, #ffffff59 38%, #fff0 52%, #ffffff40 74%, #fff0 88%), repeating-linear-gradient(#ffffff0f 0 1px, #0000 1px 3px), linear-gradient(#a7b4c1d9, #c3ced8e6 45%, #dbe3eaf2); }
 .dock::after { content: ""; position: absolute; inset: calc(100% - 1px) 2px auto; height: 7px; background: radial-gradient(ellipse 50% 100% at 50% 0, #000000a6, #0000); }
@@ -85,6 +85,8 @@ body:not([data-fundo="aurora"]) .fundo-vivo { display: block; } body:not([data-f
 .dock .app:focus-visible .ico { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; }
 .risco { position: relative; flex: none; width: 1px; height: calc(var(--dock) * .5 + 8px); margin: 0 7px -12px; background: linear-gradient(#0000, #49545f8c 20%, #49545f73); box-shadow: 1px 0 #ffffff8c; transform: skewX(4deg); }
 .mini.chegando .ico { visibility: hidden; }
+.dock .saindo { width: calc(var(--dock) * var(--z, 1) * var(--cabe, 1)); margin-left: calc((var(--cabe, 1) - 1) * var(--vao)); pointer-events: none; } .saindo .rot { display: none; }
+.dock .saindo .ico { position: absolute; left: 50%; bottom: 0; width: var(--larg); margin-left: calc(var(--larg) / -2); }
 
 /* janelas de metal escovado */
 .janela { position: absolute; display: flex; flex-direction: column; min-height: 0; border-radius: 12px; border: 1px solid #50565c; padding: 0 8px;
@@ -232,6 +234,6 @@ body:not(.com-lente)[data-tv="forte"] :is(.barra time, .menu > button) { text-sh
   .folha { padding: 16px; } .folha p { font-size: 16px; } .ola { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; } h2 { font-size: 22px; }
   .folha dl { grid-template-columns: 1fr; gap: 6px; } .folha dl div { display: flex; justify-content: space-between; } .folha dt, .folha dd { font-size: 14.5px; }
   fieldset label { min-height: 40px; font-size: 15px; } .gel { padding: 8px 22px; font-size: 15px; }
-  .dock { gap: 6px; padding-inline: 20px; } .dock::before { clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% calc(100% - 4px), 100% 100%, 0 100%, 0 calc(100% - 4px)); } .dock .app { flex: 0 1 var(--dock); min-width: 0; } .risco { margin-inline: 3px; } .atalhos { top: 66px; right: 22px; }
+  .dock { --vao: 6px; padding-inline: 20px; } .dock::before { clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% calc(100% - 4px), 100% 100%, 0 100%, 0 calc(100% - 4px)); } .dock .app { flex: 0 1 calc(var(--dock) * var(--cabe, 1)); min-width: 0; } .risco { margin-inline: 3px; } .atalhos { top: 66px; right: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }

@@ -135,7 +135,8 @@
     if (!calmo.matches) {
       mini.classList.add("chegando");
       const alvo = $(".ico", mini).getBoundingClientRect();
-      mini.animate([{ width: 0, marginLeft: "-10px" }, { width: getComputedStyle(mini).width, marginLeft: 0 }], M.firme);
+      const l = getComputedStyle(mini).width, v = getComputedStyle(dock).columnGap;
+      mini.animate([{ width: 0, flexBasis: 0, marginLeft: "-" + v }, { width: l, flexBasis: l, marginLeft: 0 }], M.firme);
       mexendo(j, true); await Genio.correr(j, caixa, alvo, false, devagar ? 4400 : 760); mexendo(j, false);
       mini.classList.remove("chegando");
       $(".ico", mini).animate([{ transform: "scale(.7)" }, { transform: "none" }], M.pula);
@@ -147,11 +148,23 @@
     ocupadas.add(j);
     const mini = guardadas.get(j), alvo = $(".ico", mini).getBoundingClientRect();
     j.hidden = false; focar(j);
-    if (!calmo.matches) { mini.classList.add("chegando"); mexendo(j, true); await Genio.correr(j, retoDe(j), alvo, true, 900); mexendo(j, false); }
-    guardadas.delete(j); ocupadas.delete(j); solta(); inclinar(j);
     if (calmo.matches) mini.remove();
-    else { mini.disabled = true; mini.animate([{ width: getComputedStyle(mini).width, marginLeft: 0 }, { width: 0, marginLeft: "-10px" }], { ...M.firme, fill: "forwards" }).finished.then(() => mini.remove()); }
+    else { fecharVaga(mini); mexendo(j, true); await Genio.correr(j, retoDe(j), alvo, true, 900); mexendo(j, false); }
+    guardadas.delete(j); ocupadas.delete(j); inclinar(j);
     $(".guarda", j).focus({ preventScroll: true });
+  }
+  // a miniatura se desfaz enquanto a janela sai de dentro dela, e o lugar fecha devagar; a lupa acompanha pela medida "cabe"
+  const cabe = new WeakMap();
+  function fecharVaga(mini) {
+    mini.style.setProperty("--larg", mini.offsetWidth + "px"); mini.classList.add("saindo"); mini.tabIndex = -1;
+    $(".ico", mini).animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.7)" }], { duration: 200, easing: "ease-out", fill: "forwards" });
+    let ini;
+    requestAnimationFrame(function passo(agora) {
+      ini ??= agora;
+      const t = Math.min(1, Math.max(0, (agora - ini - 130) / 560)), f = 1 - (t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+      cabe.set(mini, f); mini.style.setProperty("--cabe", f.toFixed(4));
+      if (t < 1) requestAnimationFrame(passo); else mini.remove();
+    });
   }
   /* janela gelatina: cada ponto da malha é preso por uma mola ao lugar onde deveria estar.
      Perto da mão a mola é dura; longe, é mole, atrasa e balança. */
@@ -242,11 +255,11 @@
   const zoom = new WeakMap();
   function solta() { mouseDock = null; $$(".app", dock).forEach((a) => { zoom.delete(a); a.style.removeProperty("--z"); }); }
   function lupa() {
-    const itens = [...dock.children], larg = itens.map((a) => (a.classList.contains("app") ? base : 7)), total = larg.reduce((a, b) => a + b + vao, -vao);
+    const itens = [...dock.children], larg = itens.map((a) => (a.classList.contains("app") ? (base + vao) * (cabe.get(a) ?? 1) - vao : 7)), total = larg.reduce((a, b) => a + b + vao, -vao);
     let x = -total / 2, mexeu = false;
     itens.forEach((a, i) => {
       const centro = x + larg[i] / 2; x += larg[i] + vao;
-      if (!a.classList.contains("app") || a.classList.contains("chegando")) return;
+      if (!a.classList.contains("app") || a.matches(".chegando, .saindo")) return;
       const d = mouseDock === null ? 1e4 : Math.abs(mouseDock - centro), alvo = d < 150 ? 1 + .5 * (Math.cos(Math.PI * d / 150) + 1) / 2 : 1;
       const z = zoom.get(a) || 1, novo = Math.abs(alvo - z) < .003 ? alvo : z + (alvo - z) * .28;
       if (novo !== z) mexeu = true;
