@@ -12,7 +12,9 @@ Site pessoal em formato de computador antigo, em HTML, CSS e JavaScript puros, s
 | `js/apps.js`, `css/apps.css` | conteúdo das janelas |
 | `projetos/` | um arquivo por estudo de caso, baixado ao abrir |
 | `js/som.js` | som de ligar, sintetizado na hora |
-| `js/icones.js` | logo e ícones |
+| `js/fundo.js` | fundos que se mexem (galáxia e mar), em WebGL |
+| `js/icones.js` | logo, sinais e ícones pequenos |
+| `img/icones/`, `img/fundos/` | desenhos originais dos ícones, da galáxia e do mar |
 | `js/boneco.js` | boneco em pixel art |
 
 Para ver: `python3 -m http.server` na pasta e abrir `localhost:8000`.

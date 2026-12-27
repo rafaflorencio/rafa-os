@@ -98,10 +98,23 @@ const Apps = (() => {
     faixa(0, false);
   }
 
+  // esvaziar de verdade: os arquivos somem, o cesto do Dock fica vazio, e dá para desfazer
   function lixeira(sis) {
-    const j = $("#j-lixeira"), arquivos = $$(".arquivo", j), porque = $("#porque");
-    arquivos.forEach((b) => { b.onclick = () => { arquivos.forEach((o) => o.setAttribute("aria-pressed", o === b)); porque.textContent = b.dataset.porque; }; });
-    $("#esvaziar").onclick = (e) => sis.aviso("não deu para esvaziar", "base_sistema_maio_FINAL(3).xlsx está aberta em outro computador.", "lixeira", e.currentTarget);
+    const j = $("#j-lixeira"), arquivos = $$(".arquivo", j), porque = $("#porque"), botao = $("#esvaziar"), dica = porque.textContent; let ocupada = false;
+    const solta = () => arquivos.forEach((o) => o.setAttribute("aria-pressed", "false"));
+    arquivos.forEach((b) => { b.onclick = () => { solta(); b.setAttribute("aria-pressed", "true"); porque.textContent = b.dataset.porque; }; });
+    function estado(vazia) {
+      arquivos.forEach((b) => { b.hidden = vazia; }); solta();
+      porque.textContent = vazia ? "Lixeira vazia." : dica; botao.textContent = vazia ? "desfazer" : "esvaziar";
+      $$("[data-app=lixeira] .ico img").forEach((i) => { i.src = `img/icones/lixeira${vazia ? "-vazia" : ""}${i.matches(".espelho") ? "-r" : ""}.webp`; });
+    }
+    botao.onclick = async () => {
+      if (ocupada) return; const vazia = arquivos[0].hidden; ocupada = true;
+      if (!vazia && !sis.calmo.matches) await Promise.all(arquivos.map((b, i) => b.animate([{ opacity: 1, transform: "none" }, { opacity: 1, transform: "scale(1.08)", offset: .25 }, { opacity: 0, transform: "translateY(26px) scale(.2) rotate(14deg)" }], { duration: 340, delay: i * 70, easing: "ease-in", fill: "both" }).finished.then((x) => () => x.cancel()))).then((l) => { estado(true); l.forEach((f) => f()); });
+      else { estado(!vazia); if (vazia) arquivos.forEach((b) => surge(b, sis)); }
+      ocupada = false;
+    };
+    new Image().src = "img/icones/lixeira-vazia.webp";
   }
   return { montar(sis) { projetos(sis); penso(sis); trajetoria(sis); lixeira(sis); } };
 })();

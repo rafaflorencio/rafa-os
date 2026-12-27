@@ -15,42 +15,8 @@ const UVA = (cor, id) => {
     <g fill="${gel ? `url(#${id}-f)` : cor}">${folha}</g><g fill="${gel ? "#5a1f94" : cor}">${uva(e, "t")}${uva(d, "r")}${uva(b)}</g></svg>`;
 };
 
-const svg = (dentro) => `<svg viewBox="0 0 64 64" aria-hidden="true">${dentro}</svg>`;
-const grad = (id, a, b, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/>${c ? `<stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/>` : `<stop offset="1" stop-color="${b}"/>`}</linearGradient>`;
-
-const ICONES = {
-  projetos: svg(`<defs>${grad("i-pa", "#8fbbe6", "#4f86c4")}${grad("i-pb", "#d6eafc", "#8dbdec", "#6aa3dc")}</defs>
-    <path d="M6 16q0-4 4-4h14l5 6h25q4 0 4 4v28H6z" fill="url(#i-pa)" stroke="#34669f"/>
-    <path d="M17 9h24l7 7v26H17z" fill="#fff" stroke="#8b98a6"/><path d="M41 9v7h7z" fill="#d5dde6" stroke="#8b98a6"/>
-    <g fill="#7ea6d2"><path d="M22 30h4v-7h-4zM29 30h4V18h-4zM36 30h4v-9h-4z"/></g>
-    <path d="M3 29q0-3 3-3h52q3 0 3 3l-3 23q-.5 4-4 4H10q-3.500 0-4-4z" fill="url(#i-pb)" stroke="#34669f"/>
-    <path d="M5 30q0-2 2-2h50q2 0 2 2l-.6 7Q32 33 5.600 38z" fill="#fff" opacity=".5"/>`),
-  penso: svg(`<defs>${grad("i-ca", "#5f6670", "#2b2f36", "#15181c")}${grad("i-cv", "#e3f0c8", "#b9cf90")}${grad("i-ct", "#ffffff", "#c6ccd4")}${grad("i-cl", "#ffc98a", "#ee7f1d")}</defs>
-    <rect x="11" y="4" width="42" height="56" rx="7" fill="url(#i-ca)" stroke="#0c0e11"/><rect x="16" y="9" width="32" height="13" rx="2.500" fill="url(#i-cv)" stroke="#5d6b45"/>
-    <text x="45.500" y="19.500" text-anchor="end" font-family="monospace" font-weight="700" font-size="10" fill="#26321a">2+2</text>
-    ${[0, 1, 2].map((l) => [0, 1, 2].map((c) => `<rect x="${16 + c * 11.500}" y="${26 + l * 10.500}" width="9" height="8" rx="2.500" fill="url(#${c === 2 ? "i-cl" : "i-ct"})"/>`).join("")).join("")}
-    <path d="M12 11q0-6 6-6h28q6 0 6 6v3Q32 10 12 18z" fill="#fff" opacity=".2"/>`),
-  trajetoria: svg(`<defs>${grad("i-ta", "#eaf4ff", "#6fb0ee", "#1f62b4")}${grad("i-tb", "#fafbfc", "#b4bdc8", "#7c8794")}</defs>
-    <circle cx="32" cy="32" r="28" fill="url(#i-tb)" stroke="#59636f"/><circle cx="32" cy="32" r="22" fill="url(#i-ta)" stroke="#184c8c"/>
-    <path d="M26 21.500v21L44 32z" fill="#fff" stroke="#184c8c" stroke-linejoin="round"/><path d="M12.500 28a20 20 0 0 1 39 0Q32 35 12.500 28z" fill="#fff" opacity=".42"/>`),
-  contato: svg(`<defs>${grad("i-ea", "#ffffff", "#d3dde8")}${grad("i-eb", "#ff8f7f", "#c2261a")}</defs>
-    <g transform="rotate(-7 32 32)"><rect x="5" y="15" width="54" height="36" rx="3" fill="url(#i-ea)" stroke="#7c8b9c"/><path d="M6 17l26 20 26-20" fill="#f7fafd" stroke="#7c8b9c" stroke-linejoin="round"/><path d="M6 50l19-18M58 50L39 32" stroke="#aab7c5" fill="none"/>
-    <circle cx="32" cy="36" r="8" fill="url(#i-eb)" stroke="#8d1a11"/><text x="32" y="39.600" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="11" fill="#fff">r</text></g>`),
-  ajustes: svg(`<defs>${grad("i-aa", "#fdfdfe", "#c3cad3", "#929ca8")}${grad("i-ab", "#9fd0ff", "#2f7fd6")}</defs>
-    <rect x="6" y="6" width="52" height="52" rx="7" fill="url(#i-aa)" stroke="#66717e"/>
-    ${[[18, 36], [32, 20], [46, 30]].map(([x, y]) => `<rect x="${x - 2.500}" y="13" width="5" height="38" rx="2.500" fill="#4b545f"/><rect x="${x - 6.500}" y="${y}" width="13" height="9" rx="3" fill="url(#i-ab)" stroke="#184c8c"/><path d="M${x - 4.500} ${y + 2.500}h9" stroke="#fff" stroke-opacity=".8" stroke-width="1.600" stroke-linecap="round"/>`).join("")}`),
-  lixeira: svg(`<defs>${grad("i-la", "#f4f7fa", "#9aa6b3")}</defs>
-    <path d="M20 15l5-10 8 5 7-6 6 11z" fill="#fff" stroke="#9aa4af" stroke-linejoin="round"/><path d="M27 9l4 6M40 7l-3 8" stroke="#b9c2cc"/>
-    <path d="M11 16h42l-5 40q-.5 4-4 4H20q-3.500 0-4-4z" fill="#dfe7ef" fill-opacity=".55"/>
-    <g stroke="#6d7986" stroke-width="1.200" fill="none">${[17, 23, 29, 35, 41, 47].map((x) => `<path d="M${x} 17L${32 + (x - 32) * .78} 59"/>`).join("")}${[25, 33, 41, 49].map((y) => `<path d="M${11 + (y - 16) * .125} ${y}h${42 - (y - 16) * .25}"/>`).join("")}</g>
-    <ellipse cx="32" cy="16" rx="22" ry="4.500" fill="none" stroke="url(#i-la)" stroke-width="3.500"/><ellipse cx="32" cy="16" rx="23.500" ry="5.800" fill="none" stroke="#5d6874" stroke-width=".8"/>`),
-  // polaroid com o próprio boneco (preenchida pelo os.js)
-  sobre: `<span class="polaroid"></span>`
-};
-// cada uso ganha ids próprios: com ids repetidos, o navegador busca o degradê na primeira cópia,
-// e se ela estiver escondida o ícone fica transparente
-let usoIcone = 0;
-const icone = (id) => { usoIcone++; return ICONES[id].replace(/(id="|url\(#)(i-\w+)/g, `$1$2-${usoIcone}`); };
+// ícones da mesa e do Dock: imagens prontas, com o reflexo já desenhado (a lupa só estica, não redesenha nada)
+const icone = (id) => `<img src="img/icones/${id}.webp" alt="" draggable="false"><img class="espelho" src="img/icones/${id}-r.webp" alt="" draggable="false">`;
 const SINAIS = {
   fecha: `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.300 3.300l5.400 5.400M8.700 3.300L3.300 8.700"/></svg>`,
   guarda: `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.700 6h6.600"/></svg>`,

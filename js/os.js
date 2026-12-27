@@ -30,10 +30,8 @@
   };
   const botaoApp = (id) => `<button type="button" class="app" data-app="${id}" aria-label="${APPS[id].nome}"><span class="ico">${icone(id)}</span><span class="rot">${APPS[id].nome}</span></button>`;
   $("#atalhos").innerHTML = ["projetos", "sobre"].map(botaoApp).join("");
-  dock.innerHTML = ["penso", "trajetoria", "contato", "ajustes"].map(botaoApp).join("") + `<span class="risco"></span>` + botaoApp("lixeira");
-  const polaroid = () => { const p = $(".polaroid"); if (p) p.innerHTML = $("#boneco svg").outerHTML; };
+  dock.innerHTML = ["projetos", "sobre", "penso", "trajetoria", "contato", "ajustes"].map(botaoApp).join("") + `<span class="risco"></span>` + botaoApp("lixeira");
   $("#j-contato .foto").innerHTML = $("#boneco svg").outerHTML;
-  polaroid();
   $$("[data-mini]").forEach((e) => { e.innerHTML = MINI[e.dataset.mini]; });
   $(".partida .uva").innerHTML = UVA("#6f747a", "partida");
 
@@ -45,13 +43,18 @@
   const curva = { forca: 0, kx: 0, ky: 0, ex: 0, ey: 0 };   // preenchida pela TV de tubo
   const guardadas = new Map();             // janela -> miniatura no Dock
   const ocupadas = new Set();
+  // enquanto algo se mexe, o vidro da TV usa o filtro leve e o fundo espera a vez
+  const mexe = new Set();
+  function mexendo(quem, sim) {
+    if (sim) mexe.add(quem); else mexe.delete(quem);
+    corpo.classList.toggle("mexendo", mexe.size > 0); Fundo.parar(mexe.size > 0 && corpo.classList.contains("com-lente"));
+  }
   const JANELAS = $$(".janela");           // só as originais: as miniaturas no Dock são cópias
   JANELAS.forEach((j) => {
     const nome = j.dataset.nome;
     j.insertAdjacentHTML("afterbegin", `<header class="titulo"><span class="luzes"><button type="button" class="fecha" aria-label="Fechar ${nome}">${SINAIS.fecha}</button><button type="button" class="guarda" aria-label="Minimizar ${nome}">${SINAIS.guarda}</button><button type="button" class="cresce" aria-label="Aumentar ${nome}">${SINAIS.cresce}</button></span><b>${nome}</b></header>`);
     $(".fecha", j).onclick = () => fechar(j);
     $(".guarda", j).onclick = (e) => minimizar(j, e.shiftKey);
-    if ("fixa" in j.dataset) $(".guarda", j).disabled = true;
     if (j.dataset.h === "0") $(".cresce", j).disabled = true;
     $(".cresce", j).onclick = () => {
       soltarGelatina(j); j.classList.add("esticando"); j.classList.toggle("grande"); inclinar(j);
@@ -95,7 +98,7 @@
       if (!calmo.matches) {
         const b = j.getBoundingClientRect(), a = origem?.getBoundingClientRect(), fim = j.style.transform || "none";
         const de = a ? `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${Math.max(.08, a.width / b.width).toFixed(3)})` : "scale(.9)";
-        j.animate([{ transform: de }, { transform: fim }], M.abre);
+        mexendo("abrir", true); j.animate([{ transform: de }, { transform: fim }], M.abre).finished.finally(() => mexendo("abrir", false));
         j.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: "ease-out" });
       }
     }
@@ -133,7 +136,7 @@
       mini.classList.add("chegando");
       const alvo = $(".ico", mini).getBoundingClientRect();
       mini.animate([{ width: 0, marginLeft: "-10px" }, { width: getComputedStyle(mini).width, marginLeft: 0 }], M.firme);
-      await Genio.correr(j, caixa, alvo, false, devagar ? 4400 : 760);
+      mexendo(j, true); await Genio.correr(j, caixa, alvo, false, devagar ? 4400 : 760); mexendo(j, false);
       mini.classList.remove("chegando");
       $(".ico", mini).animate([{ transform: "scale(.7)" }, { transform: "none" }], M.pula);
     }
@@ -144,7 +147,7 @@
     ocupadas.add(j);
     const mini = guardadas.get(j), alvo = $(".ico", mini).getBoundingClientRect();
     j.hidden = false; focar(j);
-    if (!calmo.matches) { mini.classList.add("chegando"); await Genio.correr(j, retoDe(j), alvo, true, 900); }
+    if (!calmo.matches) { mini.classList.add("chegando"); mexendo(j, true); await Genio.correr(j, retoDe(j), alvo, true, 900); mexendo(j, false); }
     guardadas.delete(j); ocupadas.delete(j); solta(); inclinar(j);
     if (calmo.matches) mini.remove();
     else { mini.disabled = true; mini.animate([{ width: getComputedStyle(mini).width, marginLeft: 0 }, { width: 0, marginLeft: "-10px" }], { ...M.firme, fill: "forwards" }).finished.then(() => mini.remove()); }
@@ -160,11 +163,11 @@
     if (!g) {
       const malha = Malha.criar(j, w, h, colunas, linhas, $("main"));
       const pts = []; for (let l = 0; l <= linhas; l++) for (let c = 0; c <= colunas; c++) pts.push({ x: 0, y: 0, vx: 0, vy: 0 });
-      g = { malha, pts, colunas, linhas, preso: true, x: j.offsetLeft, y: j.offsetTop, antes: 0 };
-      gelatinas.set(j, g); j.style.opacity = 0;
+      g = { malha, pts, colunas, linhas, preso: true, x: j.offsetLeft, y: j.offsetTop, antes: 0, tempos: [] };
+      gelatinas.set(j, g); j.style.opacity = 0; mexendo(g, true);
       requestAnimationFrame(function passo(t) {
         if (gelatinas.get(j) !== g) return;
-        const dt = Math.min(.1, g.antes ? (t - g.antes) / 1000 : .016); g.antes = t;
+        const dt = Math.min(.1, g.antes ? (t - g.antes) / 1000 : .016); if (g.antes) g.tempos.push(t - g.antes); g.antes = t;
         const x = j.offsetLeft, y = j.offsetTop, dx = x - g.x, dy = y - g.y; g.x = x; g.y = y;
         let energia = 0;
         const passos = Math.ceil(dt / .006), d = dt / passos;
@@ -188,7 +191,7 @@
     });
     return g;
   }
-  function soltarGelatina(j) { const g = gelatinas.get(j); if (!g) return; gelatinas.delete(j); g.malha.tirar(); j.style.opacity = ""; }
+  function soltarGelatina(j) { const g = gelatinas.get(j); if (!g) return; gelatinas.delete(j); g.malha.tirar(); j.style.opacity = ""; mexendo(g, false); pesou(g.tempos); }
 
   function arrastar(j, alca) {
     alca.addEventListener("pointerdown", (e) => {
@@ -216,20 +219,17 @@
     const b = e.target.closest("[data-app]"); if (!b) return;
     const id = b.dataset.app, app = APPS[id];
     // pulo do Dock: sobe freando, cai acelerando, e o segundo pulo é menor
-    if (b.closest(".dock") && !calmo.matches) $(".ico", b).animate([["0 0", 0, "ease-out"], ["0 -30px", .3, "ease-in"], ["0 0", .6, "ease-out"], ["0 -9px", .8, "ease-in"], ["0 0", 1, "linear"]].map(([translate, offset, easing]) => ({ translate, offset, easing })), 720);
+    if (b.closest(".dock") && !calmo.matches) {
+      const pulo = (el, alt) => el.animate([[0, 0, "ease-out"], [alt, .3, "ease-in"], [0, .6, "ease-out"], [alt * .3, .8, "ease-in"], [0, 1, "linear"]].map(([y, offset, easing]) => ({ translate: `0 ${y}px`, offset, easing })), 720);
+      pulo($(".ico", b), -30); pulo($(".espelho", b), 60);
+    }
     abrir($("#" + app.janela), $(".ico", b));
   });
-  function aviso(titulo, texto, ico, origem) {
-    $("#aviso-titulo").textContent = titulo; $("#aviso-texto").textContent = texto; $("#aviso-icone").innerHTML = icone(ico);
-    abrir($("#j-aviso"), origem);
-  }
-  Apps.montar({ calmo, mola: M.firme, aviso, carregando: (p) => carregando(p) });
-  $("#aviso-ok").onclick = () => fechar($("#j-aviso"));
+  Apps.montar({ calmo, mola: M.firme, carregando: (p) => carregando(p) });
 
   const abas = $$('#j-sobre [role="tab"]');
   const aba = (t) => {
     abas.forEach((o) => { const s = o === t; o.setAttribute("aria-selected", s); o.tabIndex = s ? 0 : -1; $("#" + o.getAttribute("aria-controls")).hidden = !s; });
-    $("#rodape-sobre").textContent = t.id === "t-historia" ? "1 boneco, clicável" : `${FERRAMENTAS.length} itens, espaço para mais`;
     $(".folha", $("#j-sobre")).scrollTop = 0;
     if (!calmo.matches) $("#" + t.getAttribute("aria-controls")).animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], M.firme);
   };
@@ -252,13 +252,13 @@
       if (novo !== z) mexeu = true;
       if (novo !== zoom.get(a)) { zoom.set(a, novo); a.style.setProperty("--z", novo.toFixed(3)); }
     });
-    if (mexeu || mouseDock !== null) requestAnimationFrame(lupa); else girandoLupa = false;
+    if (mexeu || mouseDock !== null) requestAnimationFrame(lupa); else { girandoLupa = false; mexendo("lupa", false); }
   }
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
     dock.addEventListener("pointermove", (e) => {
       if (calmo.matches || ocupadas.size) return;
       const m = mesa.getBoundingClientRect(); mouseDock = pos(e)[0] - m.left - m.width / 2;
-      if (!girandoLupa) { const d = getComputedStyle(dock); base = parseFloat(d.getPropertyValue("--dock")); vao = parseFloat(d.columnGap); girandoLupa = true; requestAnimationFrame(lupa); }
+      if (!girandoLupa) { const d = getComputedStyle(dock); base = parseFloat(d.getPropertyValue("--dock")); vao = parseFloat(d.columnGap); girandoLupa = true; mexendo("lupa", true); requestAnimationFrame(lupa); }
     });
     dock.addEventListener("pointerleave", () => { mouseDock = null; });
   }
@@ -267,7 +267,7 @@
   const MENUS = [
     { rot: UVA("gel", "menu"), aria: "Menu da uva", itens: [["Sobre mim", () => abrir($("#j-sobre"))], ["Ajustes…", () => abrir($("#j-ajustes"))], null, ["Reiniciar…", () => reiniciar()], ["Desligar…", () => desligar()]] },
     { rot: `<b id="nome-app">mesa</b>`, itens: [["Minimizar", () => ativa && minimizar(ativa), () => ativa], ["Fechar janela", () => ativa && fechar(ativa), () => ativa]] },
-    { rot: "Visualizar", itens: [["TV forte", () => tv("forte"), 0, () => corpo.dataset.tv === "forte"], ["TV leve", () => tv("leve"), 0, () => corpo.dataset.tv === "leve"], ["TV desligada", () => tv("nada"), 0, () => corpo.dataset.tv === "nada"]] }
+    { rot: "Visualizar", itens: [["TV forte", () => tv("forte"), 0, () => corpo.dataset.tv === "forte"], ["TV leve", () => tv("leve"), 0, () => corpo.dataset.tv === "leve"], ["TV desligada", () => tv("nada"), 0, () => corpo.dataset.tv === "nada"], null, ...[["aurora", "aurora"], ["galaxia", "galáxia"], ["mar", "mar"]].map(([id, nome]) => [`Fundo: ${nome}`, () => fundo(id), 0, () => corpo.dataset.fundo === id])] }
   ];
   const barra = $("#barra");
   barra.innerHTML = `<span class="fundo"></span>` + MENUS.map((m, i) => `<div class="menu"><button type="button" aria-haspopup="menu" aria-expanded="false" data-m="${i}" ${m.aria ? `aria-label="${m.aria}"` : ""}>${m.rot}</button><div class="lista" role="menu" hidden></div></div>`).join("") +
@@ -370,10 +370,11 @@
 
   // o fundo e o reflexo do vidro andam um pouco com o mouse; o laço para sozinho quando chega
   const par = { x: 0, y: 0, ax: 0, ay: 0, vivo: false };
-  const luz = $(".luz"), reflexo = $("#reflexo");
+  const luz = $(".luz"), reflexo = $("#reflexo"); let quadro = 0;
   function paralaxe() {
     par.x += (par.ax - par.x) * .08; par.y += (par.ay - par.y) * .08;
-    luz.style.transform = `translate3d(${(-par.x * 14).toFixed(2)}px,${(-par.y * 9).toFixed(2)}px,0)`;
+    if (corpo.dataset.fundo !== "aurora") Fundo.mirar(par.x, par.y);
+    else if (!(quadro++ % (corpo.classList.contains("com-lente") ? 3 : 1))) luz.style.transform = `translate3d(${(-par.x * 14).toFixed(2)}px,${(-par.y * 9).toFixed(2)}px,0)`;
     reflexo.style.transform = `translate3d(${(par.x * 18).toFixed(2)}px,${(par.y * 12).toFixed(2)}px,0)`;
     par.vivo = Math.abs(par.ax - par.x) + Math.abs(par.ay - par.y) > .004;
     if (par.vivo) requestAnimationFrame(paralaxe);
@@ -411,13 +412,21 @@
     if (medido || !vidro || document.hidden || corpo.dataset.tv === "nada") return;
     medido = true;
     let t = await ritmo();
-    while (vidro && t > 24) {
+    while (vidro && t > 20) {
       mudarVidro(vidro - 1); await espera(250);
       const novo = await ritmo();
       if (document.hidden || novo > t * .85) { mudarVidro(vidro + 1); break; }
       t = novo;
     }
     try { sessionStorage.setItem("rafa-os-vidro", vidro); } catch { /* segue */ }
+  }
+  // arrastar é o teste de verdade: se duas vezes seguidas ficou abaixo de 30 quadros por segundo, desliga o filtro nesta visita
+  let pesadas = 0;
+  function pesou(l) {
+    if (l.length < 20 || !vidro || !corpo.classList.contains("com-lente")) return;
+    pesadas = l.sort((a, b) => a - b)[l.length >> 1] > 33 ? pesadas + 1 : 0;
+    if (pesadas < 2) return;
+    mudarVidro(0); try { sessionStorage.setItem("rafa-os-vidro", 0); } catch { /* segue */ }
   }
   function curvar(el) {
     const m = mesa.getBoundingClientRect(), W = m.width / 2, H = m.height / 2;
@@ -428,7 +437,9 @@
     const giro = Math.atan(-2 * curva.ey * nx * ny / W) * 180 / Math.PI;
     el.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) rotate(${giro.toFixed(2)}deg)`;
   }
-  const feito = { linhas: "", lente: "" };
+  const feito = { linhas: "", lente: "" }; let borda = "";
+  let ruido = null;                        // em que quadro do chiado a TV está (um a cada 60 ms)
+  const chuvisco = () => { ruido ??= $(".grao").getAnimations()[0] || null; return ruido?.currentTime == null ? performance.now() / 66 | 0 : ruido.currentTime / 60 | 0; };
   function curvarTudo() {
     const r = $("#tubo").getBoundingClientRect(), W = r.width, H = r.height, f = FORCA[corpo.dataset.tv], cheia = vidro > 0 && f > 0;
     const m = f ? (W < 641 ? 3 : 7) : 0;
@@ -436,7 +447,7 @@
     curva.kx = (cheia ? Math.min(44, W * (celular ? .018 : .023)) : Math.min(20, W * .0115)) * f;
     curva.ky = (cheia ? Math.min(30, H * (celular ? .012 : .029)) : Math.min(18, H * (celular ? .009 : .02))) * f;
     curva.ex = cheia ? 0 : curva.kx; curva.ey = cheia ? 0 : curva.ky; curva.forca = cheia ? 0 : f;
-    corpo.classList.toggle("com-lente", cheia);
+    corpo.classList.toggle("com-lente", cheia); ruido = null; Fundo.ritmo(f ? 15 : 30, f === 1 && chuvisco); Fundo.medir();
     corpo.style.setProperty("--m", m + "px"); corpo.style.setProperty("--kx", curva.ex + "px"); corpo.style.setProperty("--ky", curva.ey + "px");
     // Moldura: um retângulo de cantos redondos visto pela mesma lente. Cada ponto sai da conta da curva,
     // então a borda é uma linha contínua, sem emenda entre lado e canto.
@@ -451,10 +462,7 @@
       const [px, py] = l[(q + 1) % 4], g2 = (g + 90) * Math.PI / 180, dx = R * Math.cos(g2), dy = R * Math.sin(g2);
       for (let i = 1; i < 30; i++) passar(cx + dx + (px - cx) * i / 30, cy + dy + (py - cy) * i / 30);
     });
-    const tela = "M" + pts.join("L") + "Z";
-    $("#moldura").innerHTML = f ? `<defs><linearGradient id="m-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4048"/><stop offset=".5" stop-color="#14171a"/><stop offset="1" stop-color="#4b535c"/></linearGradient><filter id="m-s" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter><clipPath id="m-c"><path d="${tela}"/></clipPath></defs>
-      <path clip-path="url(#m-c)" d="${tela}" fill="none" stroke="#000" stroke-width="18" stroke-opacity=".5" filter="url(#m-s)"/>
-      <path fill="#08090b" fill-rule="evenodd" d="M-2-2H${W + 2}V${H + 2}H-2z${tela}"/><path d="${tela}" fill="none" stroke="url(#m-l)" stroke-width="1.600"/>` : "";
+    borda = "M" + pts.join("L") + "Z";
     // barra de menu com o mesmo arco (o fundo é recortado, os botões descem junto)
     const barra = $("#barra"), L = mesa.clientWidth, alt = barra.offsetHeight;
     $(".fundo", barra).style.clipPath = ey ? `path("M0 0H${L}V${alt + ey}Q${L / 2} ${alt - ey} 0 ${alt + ey}Z")` : "none";
@@ -485,6 +493,18 @@
       }
     }
     x.putImageData(img, 0, 0);
+    // por cima, no mesmo desenho: o escurecido do vidro e a moldura (uma camada só para o navegador juntar)
+    x.scale(d, d);
+    const elipse = (cy, rx, ry, cores) => {
+      x.save(); x.translate(W / 2, H * cy); x.scale(W * rx, H * ry); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); cores.forEach(([p, c]) => g.addColorStop(p, c));
+      x.fillStyle = g; x.fillRect(-2, -2, 4, 4); x.restore();
+    };
+    elipse(.45, .6, .55, [[0, "#ffffff1f"], [1, "#ffffff00"]]);
+    elipse(.48, .78, .8, [[0, "#00000000"], [.55, "#00000000"], [.82, "#00000026"], [1, "#00000054"]]);
+    const b = new Path2D(borda), fora = new Path2D(`M-2-2H${W + 2}V${H + 2}H-2z${borda}`), g = x.createLinearGradient(0, 0, 0, H);
+    x.save(); x.clip(b); x.strokeStyle = "#0000000f"; for (let l = 4; l <= 34; l += 3) { x.lineWidth = l; x.stroke(b); } x.restore();
+    x.fillStyle = "#08090b"; x.fill(fora, "evenodd");
+    [[0, "#3a4048"], [.5, "#14171a"], [1, "#4b535c"]].forEach(([p, c]) => g.addColorStop(p, c)); x.strokeStyle = g; x.lineWidth = 1.6; x.stroke(b);
   }
   // A lente: cada ponto da tela lê a imagem um pouco mais para fora, na mesma conta da moldura.
   // No modo forte o vermelho entorta menos que o verde e o azul, e é daí que saem as franjas perto das bordas.
@@ -506,7 +526,8 @@
       <feImage ${area} preserveAspectRatio="none" result="m" href="${mapa(-.25)}"/><feImage ${area} preserveAspectRatio="none" result="n" href="${mapa(.25)}"/>
       ${passe(escala, "m", "a")}${vidro === 2 ? `${passe(escala, "n", "b")}<feComposite in="a" in2="b" operator="arithmetic" k2=".5" k3=".5" result="ab"/>` : ""}${f === 1 && vidro === 2
         ? `${passe(escala * .91, "m", "v")}<feColorMatrix in="v" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="r"/><feColorMatrix in="ab" values="0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0" result="gb"/><feBlend in="r" in2="gb" mode="screen"/>`
-        : ""}</filter></svg><i></i>`;
+        : ""}</filter>
+      <filter id="vidro-leve" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB" ${area}><feImage ${area} preserveAspectRatio="none" result="m" href="${mapa(0)}"/>${passe(escala, "m", "a")}</filter></svg>`;
   }
 
   /* ---------- mouse ---------- */
@@ -540,14 +561,15 @@
   let esperando = 0, tBola = null, quadros = [], bola = 0, debaixo = null, marcado = null, rato = null;
   function tipoCursor(alvo) {
     if (alvo?.closest?.("button:not(:disabled), a, label, input, .solto")) return "mao";
-    return alvo?.closest?.(".folha :is(p, h2, h3, li, dt, dd, td, th), .aviso :is(p, h2)") ? "texto" : "seta";
+    return alvo?.closest?.(".folha :is(p, h2, h3, li, dt, dd, td, th)") ? "texto" : "seta";
   }
-  // marca só o elemento que o navegador vê embaixo do mouse; o tipo vem do que aparece ali na tela
+  // quem dá o cursor é o CSS. Aqui só entra a bola de espera e a correção da lente, perto dos cantos,
+  // onde o que se vê num ponto não é o que o navegador acha que está ali
   function trocarCursor(alvo = marcado) {
-    const girar = esperando > 0 || corpo.dataset.estado === "partindo", tipo = tipoCursor(debaixo);
+    const girar = esperando > 0 || corpo.dataset.estado === "partindo", tipo = tipoCursor(debaixo) === tipoCursor(alvo) ? "" : tipoCursor(debaixo);
     if (marcado && marcado !== alvo) { marcado.removeAttribute("data-cur"); marcado.style.removeProperty("cursor"); }
     marcado = alvo; if (!alvo) return;
-    if (tipo === "seta") alvo.removeAttribute("data-cur"); else if (alvo.dataset.cur !== tipo) alvo.dataset.cur = tipo;
+    if (!tipo) alvo.removeAttribute("data-cur"); else if (alvo.dataset.cur !== tipo) alvo.dataset.cur = tipo;
     if (girar && quadros.length) {
       alvo.style.setProperty("cursor", quadros[bola], "important");
       tBola ??= setInterval(() => { bola = (bola + 1) % quadros.length; procurar(); }, 70);
@@ -573,7 +595,7 @@
     const img = new Image();
     img.onload = () => {
       const pinta = (lado, g) => { const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = lado; x.drawImage(img, 0, g * 64, 64, 64, 0, 0, lado, lado); return c.toDataURL(); };
-      quadros = [...Array(12)].map((_, i) => `image-set(url(${pinta(26, i)}) 1x, url(${pinta(52, i)}) 2x) 13 13, wait`); trocarCursor();
+      quadros = [...Array(12)].map((_, i) => `image-set(url(${pinta(22, i)}) 1x, url(${pinta(44, i)}) 2x) 11 11, wait`); trocarCursor();
     };
     const dentro = BOLA.replace(/^<svg[^>]*>|<\/svg>$/g, "");
     img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="768" viewBox="0 0 32 384">${[...Array(12)].map((_, i) => `<g transform="translate(0 ${i * 32})">${dentro.replace('class="pas"', `transform="rotate(${i * 30} 16 16)"`)}</g>`).join("")}</svg>`);
@@ -612,6 +634,15 @@
   $$("[name=tv]").forEach((i) => { i.onchange = () => tv(i.value); });
   tv(guarda.ler("tv", "forte")); document.fonts?.ready.then(curvarTudo);
   let tMapa; addEventListener("resize", () => { clearTimeout(tMapa); tMapa = setTimeout(curvarTudo, 120); });
+
+  /* ---------- fundo da mesa ---------- */
+  function fundo(v) {
+    if (!["aurora", "galaxia", "mar"].includes(v)) v = "aurora";
+    guarda.por("fundo", v); $$("[name=fundo]").forEach((i) => { i.checked = i.value === v; });
+    return carregando(Fundo.por(v, $("#fundo"), calmo.matches).then(() => { corpo.dataset.fundo = v; Fundo.medir(); }, () => { corpo.dataset.fundo = "aurora"; }));
+  }
+  $$("[name=fundo]").forEach((i) => { i.onchange = () => fundo(i.value); });
+  corpo.dataset.fundo = "aurora"; fundo(guarda.ler("fundo", "aurora"));
 
   /* ---------- ligar e desligar ---------- */
   const lembra = (v) => { try { v ? sessionStorage.setItem("rafa-os-ligado", "1") : sessionStorage.removeItem("rafa-os-ligado"); } catch { /* segue */ } };

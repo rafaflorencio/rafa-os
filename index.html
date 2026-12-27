@@ -19,6 +19,9 @@
 
 <div class="tubo" id="tubo">
 
+  <!-- o que aparece na tela: a lente da TV entorta tudo o que está aqui dentro -->
+  <div class="imagem">
+
   <!-- área de trabalho -->
   <div class="mesa" id="mesa">
     <svg class="papel" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -45,6 +48,7 @@
       <path fill="none" stroke="url(#l3)" stroke-width="2.500" d="M-60 660C440 210 1010 160 1660 390"/>
       <path fill="none" stroke="url(#l4)" stroke-width="2.500" d="M1660 60C1240 250 1010 560 920 1060"/>
     </svg>
+    <canvas class="fundo-vivo" id="fundo" aria-hidden="true"></canvas>
     <div class="chao"></div>
     <div class="laco" id="laco" hidden></div>
 
@@ -81,7 +85,6 @@
             <div role="tabpanel" id="a-ferramentas" aria-labelledby="t-ferramentas" hidden><ul class="grade" id="ferramentas"></ul></div>
           </div>
         </div>
-        <footer class="rodape" id="rodape-sobre">1 boneco, clicável</footer>
       </section>
 
       <section class="janela" id="j-projetos" data-nome="projetos" data-w="780" data-h="500" role="dialog" aria-label="projetos" hidden>
@@ -94,7 +97,6 @@
           </div>
           <div class="folha"><div role="tabpanel" id="projeto"></div></div>
         </div>
-        <footer class="rodape">4 projetos</footer>
       </section>
 
       <section class="janela" id="j-penso" data-nome="como eu penso" data-w="700" data-h="430" role="dialog" aria-label="como eu penso" hidden>
@@ -131,7 +133,6 @@
           </div>
           <ol class="faixas"><li><button type="button"><span>1</span><span>Design</span><span>2015</span></button></li><li><button type="button"><span>2</span><span>Financeiro e administrativo</span><span>~7 anos</span></button></li><li><button type="button"><span>3</span><span>Tirar o manual do caminho</span><span>automação</span></button></li><li><button type="button"><span>4</span><span>Dados para decidir</span><span>BI</span></button></li><li><button type="button"><span>5</span><span>Dados no Financeiro</span><span>agora</span></button></li></ol>
         </div>
-        <footer class="rodape">do design aos dados</footer>
       </section>
 
       <section class="janela" id="j-contato" data-nome="contato" data-w="430" data-h="0" role="dialog" aria-label="contato" hidden>
@@ -152,11 +153,15 @@
           </div>
           <div class="fundo-lixo"><p id="porque" aria-live="polite">Clique num arquivo para ver por que ele está aqui.</p><button class="gel" id="esvaziar" type="button">esvaziar</button></div>
         </div>
-        <footer class="rodape">4 itens, nenhum faz falta</footer>
       </section>
 
       <section class="janela" id="j-ajustes" data-nome="ajustes" data-w="440" data-h="0" role="dialog" aria-label="ajustes" hidden>
         <div class="corpo listrado">
+          <fieldset class="fundos"><legend>fundo</legend>
+            <label><input type="radio" name="fundo" value="aurora"><img src="img/fundos/aurora-mini.webp" alt="" width="112" height="70">aurora</label>
+            <label><input type="radio" name="fundo" value="galaxia"><img src="img/fundos/galaxia-mini.webp" alt="" width="112" height="70">galáxia</label>
+            <label><input type="radio" name="fundo" value="mar"><img src="img/fundos/mar-mini.webp" alt="" width="112" height="70">mar</label>
+          </fieldset>
           <fieldset><legend>TV de tubo</legend>
             <label><input type="radio" name="tv" value="forte"> forte, com chiado e cores separando</label>
             <label><input type="radio" name="tv" value="leve"> leve, menos curva e sem chiado</label>
@@ -170,13 +175,6 @@
         </div>
       </section>
 
-      <section class="janela" id="j-aviso" data-nome="aviso" data-w="410" data-h="0" data-fixa role="dialog" aria-label="aviso" hidden>
-        <div class="corpo listrado aviso">
-          <span id="aviso-icone"></span>
-          <div><h2 id="aviso-titulo"></h2><p id="aviso-texto"></p>
-          <button class="gel principal" id="aviso-ok" type="button">OK</button></div>
-        </div>
-      </section>
     </main>
 
     <div class="genio" id="genio" aria-hidden="true"></div>
@@ -186,7 +184,6 @@
   <!-- tela de partida -->
   <div class="partida" id="partida" aria-hidden="true"><span class="uva"></span><span class="giro"></span></div>
 
-  <!-- TV de tubo -->
   <!-- desligado -->
   <div class="desligado" id="desligado">
     <button id="ligar" type="button" aria-label="Ligar o computador">
@@ -196,21 +193,23 @@
     <button id="mudo" type="button"></button>
   </div>
 
+  </div>
+
+  <!-- TV de tubo -->
   <div class="tv lente" id="lente"></div>
-  <canvas class="tv linhas" id="linhas"></canvas>
   <div class="tv onda"></div>
   <div class="tv grao"></div>
   <div class="tv chiado"></div>
   <div class="tv faixa"></div>
-  <div class="tv vidro"></div>
   <div class="tv reflexo" id="reflexo"></div>
-  <svg class="tv moldura" id="moldura" aria-hidden="true"></svg>
+  <canvas class="tv linhas" id="linhas"></canvas>
   <noscript><p class="semjs">oi, eu sou o rafa. Trabalho com dados no Financeiro e venho do design. Este site precisa de JavaScript para ligar.</p></noscript>
 </div>
 
 <script src="js/icones.js"></script>
 <script src="js/som.js"></script>
 <script src="js/boneco.js"></script>
+<script src="js/fundo.js"></script>
 <script src="js/malha.js"></script>
 <script src="js/genio.js"></script>
 <script src="js/apps.js"></script>

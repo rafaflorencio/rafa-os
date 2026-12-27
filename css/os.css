@@ -1,7 +1,7 @@
 /* rafa-os */
 /* sem herança, a lupa do Dock não recalcula o desenho de cada ícone a cada quadro */
 @property --z { syntax: "<number>"; inherits: false; initial-value: 1; }
-:root { --fonte: "Lucida Grande", "Open Sans", "Segoe UI", sans-serif; --azul: #2f74d0; --dock: 52px; }
+:root { --fonte: "Lucida Grande", "Open Sans", "Segoe UI", sans-serif; --azul: #2f74d0; --dock: 58px; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; background: #050607; overflow: hidden; overscroll-behavior: none; }
 body { font: 13px/1.5 var(--fonte); color: #111; -webkit-text-size-adjust: 100%; }
@@ -12,22 +12,25 @@ button { -webkit-tap-highlight-color: transparent; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .tubo { position: fixed; inset: 0; height: 100dvh; overflow: hidden; background: #050607; }
+.imagem { position: absolute; inset: 0; z-index: 0; }
 .mesa { position: absolute; z-index: 0; inset: var(--m, 0); overflow: hidden; user-select: none; -webkit-user-select: none; }
 .chao { position: absolute; inset: 0; }
+.fundo-vivo { position: absolute; inset: 0; width: 100%; height: 100%; display: none; pointer-events: none; }
+body:not([data-fundo="aurora"]) .fundo-vivo { display: block; } body:not([data-fundo="aurora"]) :is(.papel, .luz) { display: none; }
 .papel, .luz { pointer-events: none; position: absolute; width: 100%; height: 100%; inset: 0; will-change: transform; }
 .luz { inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); }
 .laco { position: absolute; z-index: 5; border: 1px solid #ffffffc0; background: #ffffff30; border-radius: 3px; pointer-events: none; }
 
 /* barra de menu */
 .barra { position: absolute; inset: 0 0 auto; height: 31px; z-index: 9000; display: flex; align-items: stretch; padding: 3px calc(var(--kx, 0px) + 18px); font-size: 13.5px; }
-.barra .fundo { position: absolute; inset: 0 0 calc(var(--ky, 0px) * -1 - 1px); background: linear-gradient(#fffffff2, #f3f5f8e6 50%, #e4e8ede0); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+.barra .fundo { position: absolute; inset: 0 0 calc(var(--ky, 0px) * -1 - 1px); background: linear-gradient(#fffffff7, #f3f5f8f0 50%, #e4e8edeb); }
 .menu { position: relative; display: flex; }
 .menu > button, .som { all: unset; position: relative; display: flex; align-items: center; padding: 0 11px; margin: 1px 0; border-radius: 6px; cursor: default; white-space: nowrap; }
 .menu > button svg { height: 20px; width: 17px; display: block; }
 .menu > button[aria-expanded="true"] { background: linear-gradient(#64a3f2, var(--azul)); color: #fff; }
 .menu > button:focus-visible, .som:focus-visible { outline: 2px solid var(--azul); outline-offset: -2px; }
 .som:active svg { transform: scale(.86); } .som svg { transition: transform var(--mola-pula); }
-.lista { position: absolute; top: calc(100% + 3px); left: 0; min-width: 210px; padding: 5px; background: #fafbfceb; -webkit-backdrop-filter: blur(24px) saturate(1.7); backdrop-filter: blur(24px) saturate(1.7); border-radius: 10px; box-shadow: 0 0 0 .5px #0005, 0 12px 30px #0006, 0 2px 6px #0003; }
+.lista { position: absolute; top: calc(100% + 3px); left: 0; min-width: 210px; padding: 5px; background: #f8f9fbf7; border-radius: 10px; box-shadow: 0 0 0 .5px #0005, 0 12px 30px #0006, 0 2px 6px #0003; }
 .lista button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 4px 14px; border-radius: 6px; cursor: default; }
 .lista button:hover, .lista button:focus-visible { background: linear-gradient(#64a3f2, var(--azul)); color: #fff; }
 .lista button.pisca { background: none; color: inherit; }
@@ -40,12 +43,10 @@ button { -webkit-tap-highlight-color: transparent; }
 /* ícones */
 .app { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: block; text-align: center; }
 .ico { display: block; position: relative; }
-.ico > svg, #aviso-icone > svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 3px #0006); }
-.polaroid { display: block; width: 84%; height: 96%; margin: auto; padding: 9% 9% 20%; background: linear-gradient(#fff, #e6e9ec); border: 1px solid #8d959d; box-shadow: 0 3px 5px #0006; rotate: 4deg; border-radius: 3px; }
-.polaroid svg { width: 100%; height: 100%; display: block; border-radius: 1px; background: linear-gradient(#cfe3f7, #7fa9d6); }
+.ico > img:first-child { width: 100%; height: 100%; display: block; } .espelho { display: none; }
 .atalhos { position: absolute; top: 56px; right: 44px; display: grid; gap: 22px; }
 .atalhos .app { width: 92px; }
-.atalhos .ico { width: 62px; height: 62px; margin: 0 auto 5px; }
+.atalhos .ico { width: 68px; height: 68px; margin: 0 auto 3px; }
 .atalhos .rot { font-weight: 600; font-size: 13px; color: #fff; text-shadow: 0 1px 2px #000c, 0 0 5px #0009; padding: 1px 7px; border-radius: 9px; }
 .app:focus-visible { outline: none; }
 .atalhos .ico { transition: transform var(--mola-pula), filter .15s; }
@@ -65,19 +66,24 @@ button { -webkit-tap-highlight-color: transparent; }
 .lembrete b { display: block; font-size: 19px; line-height: 1.15; font-weight: 700; margin-bottom: 6px; }
 @media (max-width: 1180px) { .solto { display: none; } }
 
-/* Dock */
-.dock { position: absolute; left: 50%; bottom: 9px; transform: translateX(-50%); z-index: 8000; display: flex; align-items: flex-end; gap: 9px; height: calc(var(--dock) + 19px); padding: 0 13px 11px; max-width: 100%; border-radius: 19px;
-  background: linear-gradient(#ffffff70, #ffffff30 45%, #ffffff24); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 1px #ffffffb0, inset 0 0 0 1px #ffffff40, 0 0 0 .5px #0006, 0 10px 26px #0006; }
+/* Dock: prateleira de metal. Os ícones ficam em pé nela e o reflexo aparece no tampo */
+.dock { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 8000; display: flex; align-items: flex-end; gap: 10px; height: calc(var(--dock) + 15px); padding: 0 38px 15px; max-width: 100%; }
+.dock::before { content: ""; position: absolute; inset: auto 0 0; height: calc(var(--dock) * .5 + 15px); clip-path: polygon(26px 0, calc(100% - 26px) 0, 100% calc(100% - 4px), 100% 100%, 0 100%, 0 calc(100% - 4px));
+  background: linear-gradient(#0000 calc(100% - 4px), #f9fbfd calc(100% - 4px), #aab4be), linear-gradient(100deg, #fff0 20%, #ffffff59 38%, #fff0 52%, #ffffff40 74%, #fff0 88%), repeating-linear-gradient(#ffffff0f 0 1px, #0000 1px 3px), linear-gradient(#a7b4c1d9, #c3ced8e6 45%, #dbe3eaf2); }
+.dock::after { content: ""; position: absolute; inset: calc(100% - 1px) 2px auto; height: 7px; background: radial-gradient(ellipse 50% 100% at 50% 0, #000000a6, #0000); }
 .dock .app { flex: none; width: calc(var(--dock) * var(--z, 1)); }
-.dock .app::after { content: ""; position: absolute; left: 50%; bottom: -8px; translate: -50% 0; border: 4px solid #0000; border-top: 0; border-bottom: 5px solid #0b1626; opacity: 0; scale: .3; transition: opacity .2s, scale var(--mola-pula); }
-.dock .rodando::after { opacity: .85; scale: 1; }
+/* luz de app aberto, na beirada da prateleira */
+.dock .app::after { content: ""; position: absolute; left: 50%; bottom: -16px; width: 26px; height: 7px; translate: -50% 0; border-radius: 50%; background: radial-gradient(ellipse at 50% 60%, #fff 12%, #7fd0ffd9 34%, #5ab8ff00 70%); opacity: 0; scale: .3; transition: opacity .25s, scale var(--mola-pula); }
+.dock .rodando::after { opacity: 1; scale: 1; }
 .dock .app:active .ico { filter: brightness(.7); }
 .dock .ico { width: 100%; aspect-ratio: 1; }
-.dock .rot { position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%); padding: 3px 12px 4px; border-radius: 99px; background: #10161dd1; box-shadow: 0 3px 9px #0005; font-weight: 600; font-size: 13px; color: #fff; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.dock .espelho { display: block; position: absolute; left: 0; top: 92.2%; width: 100%; height: 40.6%; opacity: .62; }
+.dock .rot { position: absolute; left: 50%; bottom: calc(100% + 13px); transform: translateX(-50%); padding: 3px 12px 4px; border-radius: 6px; background: #14181df0; box-shadow: 0 0 0 .5px #fff3, 0 3px 9px #0006; font-weight: 600; font-size: 13px; color: #fff; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; }
+.dock .rot::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% 0; border: 7px solid #0000; border-top-color: #14181df0; border-bottom: 0; }
 .dock .app:focus-visible .rot { opacity: 1; }
 @media (hover: hover) { .dock .app:hover .rot { opacity: 1; } }
 .dock .app:focus-visible .ico { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; }
-.risco { flex: none; width: 1px; align-self: flex-end; height: var(--dock); background: #ffffffa0; box-shadow: 1px 0 #0004; margin: 0 3px; }
+.risco { position: relative; flex: none; width: 1px; height: calc(var(--dock) * .5 + 8px); margin: 0 7px -12px; background: linear-gradient(#0000, #49545f8c 20%, #49545f73); box-shadow: 1px 0 #ffffff8c; transform: skewX(4deg); }
 .mini.chegando .ico { visibility: hidden; }
 
 /* janelas de metal escovado */
@@ -103,7 +109,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .janela:not(.ativa) .luzes:hover .fecha { --l1: #dc3227; --l2: #a5150e; --l3: #ffb3a8; }
 
 .corpo { flex: 1; min-height: 0; background: #fff; border: 1px solid #858b91; border-radius: 7px; box-shadow: 0 1px #fff9; margin-bottom: 8px; overflow: auto; }
-.rodape { flex: none; height: 22px; margin-top: -6px; text-align: center; font-size: 12px; line-height: 20px; text-shadow: 0 1px #fff9; }
 .com-lado { display: grid; grid-template-columns: 148px minmax(0, 1fr); overflow: hidden; }
 .lado { border-right: 1px solid #c3c8cd; padding: 9px 7px; background: #eef2f7; }
 .lado button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 9px; border-radius: 7px; cursor: pointer; transition: background .15s; }
@@ -116,7 +121,10 @@ button { -webkit-tap-highlight-color: transparent; }
 .folha p { margin: 0 0 11px; font-size: 14px; }
 .ola { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 18px; align-items: center; margin-bottom: 16px; }
 .retrato { position: relative; overflow: hidden; height: 136px; background: linear-gradient(#d9e9fa, #8fb6e0); border-radius: 10px; box-shadow: inset 0 0 0 1px #0b2f5a59, inset 0 2px 7px #0003; }
-.retrato .boneco { place-items: end center; } .retrato .boneco-btn { height: 78%; max-width: 90%; }
+.retrato .boneco { place-items: center; }
+/* o boneco fica no centro do quadro e se abaixa só quando fala, para dar lugar ao balão */
+.retrato .boneco-btn { height: 82%; max-width: none; margin-top: -8%; transition: translate var(--mola); } .retrato .boneco-btn svg { filter: none; }
+.boneco:has(.boneco-fala.on) .boneco-btn { translate: 0 17%; }
 .retrato .boneco-fala { top: 3%; padding: 4px 6px; border-width: 1px; border-radius: 8px; box-shadow: 0 2px 5px #0005; font: 600 11px/1.25 var(--fonte); text-transform: none; }
 h2 { font-size: 25px; line-height: 1.15; margin: 0 0 7px; font-weight: 700; letter-spacing: -.01em; }
 .folha dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px; margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #ccd1d6; }
@@ -143,8 +151,6 @@ fieldset small { display: block; margin-top: 4px; font-size: 12px; color: #555c6
 .gel:active { transform: scale(.95); }
 .gel.principal { border-color: #1d4f94; background: linear-gradient(#d3e6fc, #7fb3f1 48%, #4f93e6 50%, #a9d3ff); }
 .gel:active { filter: brightness(.88); } .gel:focus-visible { outline: 3px solid #7db4f5; }
-.aviso { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: start; } .aviso h2 { font-size: 16px; } .aviso p { margin: 0 0 12px; }
-#aviso-icone { height: 64px; } .aviso div { display: flow-root; } .aviso .gel { float: right; }
 
 /* gênio */
 .genio { position: absolute; inset: 0; z-index: 7000; pointer-events: none; overflow: hidden; }
@@ -153,12 +159,11 @@ fieldset small { display: block; margin-top: 4px; font-size: 12px; color: #555c6
 .sombra { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 12px; box-shadow: 0 22px 52px #0009, 0 5px 14px #0006; }
 .copia { position: absolute; z-index: auto !important; pointer-events: none; box-shadow: inset 0 1px #fff !important; visibility: inherit !important; opacity: 1 !important; transform: none; }
 .copia * { animation: none !important; transition: none !important; }
-.mini .ico { overflow: visible; } .mini .copia { max-width: none; contain: strict; }
+.mini .ico { overflow: visible; } .mini:not(.chegando) .ico { -webkit-box-reflect: below -4px linear-gradient(#0000 62%, #0005); } .mini .copia { max-width: none; contain: strict; }
 
 /* TV de tubo: a curva é desenhada no os.js (curvarTudo) */
 .tv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; display: none; }
-body:not([data-tv="nada"]) :is(.linhas, .vidro, .reflexo, .moldura) { display: block; }
-.vidro { background: radial-gradient(ellipse 78% 80% at 50% 48%, #0000 55%, #00000026 82%, #00000054 100%), radial-gradient(ellipse 60% 55% at 50% 45%, #ffffff1f, #fff0); }
+body:not([data-tv="nada"]) :is(.linhas, .reflexo) { display: block; }
 .reflexo { inset: -30px; width: auto; height: auto; will-change: transform; background: radial-gradient(ellipse 46% 26% at 26% 7%, #ffffff2b, #ffffff0a 55%, #fff0 75%), linear-gradient(118deg, #fff0 60%, #ffffff0d 66%, #ffffff05 74%, #fff0 74.500%); }
 /* chiado: grão, riscos e onda trocam juntos, a cada 60 ms, para a tela ser redesenhada uma vez só; e só com transform e opacity, para nunca travar com a página */
 [data-tv="forte"] :is(.grao, .chiado, .onda) { display: block; }
@@ -170,15 +175,22 @@ body:not([data-tv="nada"]) :is(.linhas, .vidro, .reflexo, .moldura) { display: b
 .onda { inset: -40% 0 auto; height: 38%; background: linear-gradient(#0000, #0000001f 45%, #0000002b 55%, #ffffff0d 88%, #fff0); animation: onda 8.400s steps(140) infinite; }
 @keyframes onda { to { transform: translateY(370%); } }
 .com-lente .lente { display: block; }
-.lente i { position: absolute; inset: 0; -webkit-backdrop-filter: url(#vidro-curvo); backdrop-filter: url(#vidro-curvo); }
+.com-lente .imagem { filter: url(#vidro-curvo); }
+/* enquanto algo se mexe, uma leitura só: ninguém vê o serrilhado de uma janela em movimento */
+.com-lente.mexendo .imagem { filter: url(#vidro-leve); }
+/* e o ponteiro dos segundos salta de uma vez: o quique dele refazia a tela 20 vezes por segundo */
+.com-lente #r-s { transition: none; }
 
-/* cursores: todo elemento tem a seta, e o os.js marca só o que está embaixo do mouse (trocar no <html> repintaria a tela inteira) */
+/* cursores: o CSS decide, e assim a troca é na hora. O que está dentro de um botão não conta como outro elemento,
+   senão o cursor pisca ao cruzar cada pedaço do desenho. O os.js só corrige perto dos cantos, por causa da lente */
+button *, a * { pointer-events: none; }
 html, html * { cursor: url(../img/seta.png) 1 1, default !important; cursor: image-set(url(../img/seta.png) 1x, url(../img/seta-2x.png) 2x) 1 1, default !important; }
-html [data-cur="mao"] { cursor: url(../img/mao.png) 5 1, pointer !important; cursor: image-set(url(../img/mao.png) 1x, url(../img/mao-2x.png) 2x) 5 1, pointer !important; }
-html [data-cur="texto"] { cursor: url(../img/texto.png) 4 11, text !important; cursor: image-set(url(../img/texto.png) 1x, url(../img/texto-2x.png) 2x) 4 11, text !important; }
+html .folha :is(p, h2, h3, li, dt, dd, td, th), html .folha :is(p, h2, h3, li, dt, dd, td, th) :not(a, button), html [data-cur="texto"] { cursor: url(../img/texto.png) 3 10, text !important; cursor: image-set(url(../img/texto.png) 1x, url(../img/texto-2x.png) 2x) 3 10, text !important; }
+html :is(button:not(:disabled), a, label, label *, input, .solto, .solto *), html [data-cur="mao"] { cursor: url(../img/mao.png) 4 1, pointer !important; cursor: image-set(url(../img/mao.png) 1x, url(../img/mao-2x.png) 2x) 4 1, pointer !important; }
+html [data-cur="seta"] { cursor: url(../img/seta.png) 1 1, default !important; cursor: image-set(url(../img/seta.png) 1x, url(../img/seta-2x.png) 2x) 1 1, default !important; }
 
 /* Safari e Firefox: a franja vermelha e azul vem por sombra */
-body:not(.com-lente)[data-tv="forte"] .atalhos .ico > * { filter: drop-shadow(-1.500px 0 #ff3b5c8c) drop-shadow(1.500px 0 #20d5ff8c); }
+body:not(.com-lente)[data-tv="forte"] .atalhos .ico > img:first-child { filter: drop-shadow(-1.500px 0 #ff3b5c8c) drop-shadow(1.500px 0 #20d5ff8c); }
 body:not(.com-lente)[data-tv="forte"] .atalhos .rot { text-shadow: -1.300px 0 #ff3b5cb0, 1.300px 0 #20d5ffb0, 0 1px 3px #000c; }
 body:not(.com-lente)[data-tv="forte"] :is(.barra time, .menu > button) { text-shadow: -.8px 0 #ff3b5c80, .8px 0 #20b5ff80; }
 [data-estado="pronto"][data-tv="forte"] .faixa { display: block; inset: -30% 0 auto; height: 26%; background: linear-gradient(#fff0, #ffffff1c 60%, #fff0); opacity: 0; }
@@ -192,7 +204,7 @@ body:not(.com-lente)[data-tv="forte"] :is(.barra time, .menu > button) { text-sh
 [data-estado="partindo"] .partida { display: grid; animation: acende .55s cubic-bezier(.2, .9, .3, 1); }
 @keyframes acende { 0% { transform: scale(.02, .004); filter: brightness(4); } 35% { transform: scale(1, .006); filter: brightness(4); } 100% { transform: none; filter: none; } }
 [data-estado="partindo"] .mesa, [data-estado="desligado"] .mesa { visibility: hidden; }
-[data-estado="pronto"] .papel, [data-estado="pronto"] .luz { animation: chega .6s; }
+[data-estado="pronto"] :is(.papel, .luz, .fundo-vivo) { animation: chega .6s; }
 [data-estado="pronto"] :is(.atalhos .ico, .solto) { animation: brota var(--mola-pula) .25s backwards; } [data-estado="pronto"] .atalhos .app + .app .ico, [data-estado="pronto"] .lembrete { animation-delay: .33s; }
 [data-estado="pronto"] .atalhos .rot { animation: chega .5s .3s backwards; }
 [data-estado="pronto"] .barra { animation: desce var(--mola); } [data-estado="pronto"] .dock { animation: sobe var(--mola-pula) .1s backwards; }
@@ -209,17 +221,17 @@ body:not(.com-lente)[data-tv="forte"] :is(.barra time, .menu > button) { text-sh
 
 /* celular: cada app em tela cheia, Dock embaixo */
 @media (max-width: 640px) {
-  :root { --dock: 48px; }
+  :root { --dock: 42px; }
   .barra { height: 38px; padding: 2px calc(var(--kx, 0px) + 10px); } .menu > button { padding: 0 9px; } .lista button { padding: 11px 18px; font-size: 15px; }
   .janela:not(.copia) { left: 6px !important; top: 44px !important; width: calc(100% - 12px) !important; height: calc(100% - 44px - var(--dock) - 40px) !important; }
-  #j-aviso:not(.copia), #j-ajustes:not(.copia) { height: auto !important; }
+  #j-ajustes:not(.copia) { height: auto !important; }
   .titulo { height: 42px; font-size: 15px; } .luzes { gap: 15px; left: 7px; } .luzes button { width: 20px; height: 20px; } .luzes button::before { inset: -12px -8px; } .luzes button::after { height: 6.500px; left: 4px; right: 4px; } .luzes svg { width: 18px; height: 18px; }
   .luzes .cresce { display: none; }
   .solto.lembrete { display: block; left: 24px; top: auto; bottom: 130px; }
   .com-lado { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); } .lado { display: flex; gap: 6px; padding: 6px; border-right: 0; border-bottom: 1px solid #a4a9af; } .lado button { padding: 11px 8px; justify-content: center; font-size: 15px; }
   .folha { padding: 16px; } .folha p { font-size: 16px; } .ola { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; } h2 { font-size: 22px; }
   .folha dl { grid-template-columns: 1fr; gap: 6px; } .folha dl div { display: flex; justify-content: space-between; } .folha dt, .folha dd { font-size: 14.5px; }
-  fieldset label { min-height: 40px; font-size: 15px; } .gel { padding: 8px 22px; font-size: 15px; } .aviso { padding-bottom: 18px; } .aviso p { font-size: 15px; }
-  .dock { gap: 8px; padding-inline: 9px; } .atalhos { top: 66px; right: 22px; }
+  fieldset label { min-height: 40px; font-size: 15px; } .gel { padding: 8px 22px; font-size: 15px; }
+  .dock { gap: 6px; padding-inline: 20px; } .dock::before { clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% calc(100% - 4px), 100% 100%, 0 100%, 0 calc(100% - 4px)); } .dock .app { flex: 0 1 var(--dock); min-width: 0; } .risco { margin-inline: 3px; } .atalhos { top: 66px; right: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
