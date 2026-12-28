@@ -1,10 +1,10 @@
 /* rafa-os: formulário de contato. Manda para um Apps Script, que grava numa planilha do Google */
 {
   const ENDERECO = "https://script.google.com/macros/s/AKfycbwswtFgIu0xgsyI6u_qEkkNhv4Bg-3NwgU3PfRnblKVhhT3sOyjsO9uxMmmgGwgid5p/exec";                   // implantação do Apps Script; vazio, o formulário não aparece
-  const f = document.querySelector("#recado"), aviso = f.querySelector(".resposta"), botao = f.querySelector("button"), rotulo = botao.textContent, nota = aviso.textContent;
+  const f = document.querySelector("#recado"), aviso = f.querySelector(".resposta"), botao = f.querySelector("button"), rotulo = botao.textContent;
   const campos = [...f.querySelectorAll("input, textarea")];
   let abertoEm = 0, enviando = false;
-  const diz = (t = nota, tom = "") => { if (aviso.textContent === t) return; aviso.textContent = t; aviso.className = `resposta ${tom}`; aviso.animate([{ opacity: 0 }, { opacity: 1 }], 220); };
+  const diz = (t = "", tom = "") => { if (aviso.textContent === t) return; aviso.textContent = t; aviso.className = `resposta ${tom}`; aviso.animate([{ opacity: 0 }, { opacity: 1 }], 220); };
   f.hidden = !ENDERECO;
 
   // as animações da janela usam cópias dela, e uma cópia só leva o texto que está escrito no HTML
