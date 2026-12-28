@@ -208,8 +208,8 @@ body:not([data-tv="nada"]) :is(.linhas, .reflexo) { display: block; }
    senão o cursor pisca ao cruzar cada pedaço do desenho. O os.js só corrige perto dos cantos, por causa da lente */
 button *, a * { pointer-events: none; }
 html, html * { cursor: url(../img/seta.png) 1 1, default !important; cursor: image-set(url(../img/seta.png) 1x, url(../img/seta-2x.png) 2x) 1 1, default !important; }
-html .folha :is(p, h2, h3, li, dt, dd, td, th), html .folha :is(p, h2, h3, li, dt, dd, td, th) :not(a, button), html [data-cur="texto"] { cursor: url(../img/texto.png) 3 10, text !important; cursor: image-set(url(../img/texto.png) 1x, url(../img/texto-2x.png) 2x) 3 10, text !important; }
-html :is(button:not(:disabled), a, label, label *, input, .solto, .solto *), html [data-cur="mao"] { cursor: url(../img/mao.png) 4 1, pointer !important; cursor: image-set(url(../img/mao.png) 1x, url(../img/mao-2x.png) 2x) 4 1, pointer !important; }
+html .folha :is(p, h2, h3, li, dt, dd, td, th), html .folha :is(p, h2, h3, li, dt, dd, td, th) :not(a, button), html .recado :is(input, textarea), html [data-cur="texto"] { cursor: url(../img/texto.png) 3 10, text !important; cursor: image-set(url(../img/texto.png) 1x, url(../img/texto-2x.png) 2x) 3 10, text !important; }
+html :is(button:not(:disabled), a, label:not(.recado *), label:not(.recado *) *, input:not(.recado *), .solto, .solto *), html [data-cur="mao"] { cursor: url(../img/mao.png) 4 1, pointer !important; cursor: image-set(url(../img/mao.png) 1x, url(../img/mao-2x.png) 2x) 4 1, pointer !important; }
 html [data-cur="seta"] { cursor: url(../img/seta.png) 1 1, default !important; cursor: image-set(url(../img/seta.png) 1x, url(../img/seta-2x.png) 2x) 1 1, default !important; }
 
 /* Safari e Firefox: a franja vermelha e azul vem por sombra */

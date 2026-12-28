@@ -614,7 +614,7 @@
   /* ---------- mouse ---------- */
   // O cursor é o do sistema, com outra imagem: nunca atrasa. Em troca, com a lente ligada o que se vê num ponto
   // está, na página, alguns pixels para o lado (mais perto dos cantos). Aqui o clique é levado para o que se vê.
-  const INTERATIVO = "button, a, label, input, .peca, .solto, .titulo, .app, .volume";
+  const INTERATIVO = "button, a, input, textarea, label, .peca, .solto, .titulo, .app, .volume";
   function pos(e) {
     const x = e.clientX, y = e.clientY;
     if (!e.isTrusted || !corpo.classList.contains("com-lente")) return [x, y];
@@ -641,6 +641,7 @@
 
   let esperando = 0, tBola = null, quadros = [], bola = 0, debaixo = null, marcado = null, rato = null;
   function tipoCursor(alvo) {
+    if (alvo?.closest?.(".recado")) return alvo.matches("input, textarea") ? "texto" : alvo.closest("button:not(:disabled)") ? "mao" : "seta";
     if (alvo?.closest?.("button:not(:disabled), a, label, input, .solto, .volume")) return "mao";
     return alvo?.closest?.(".folha :is(p, h2, h3, li, dt, dd, td, th)") ? "texto" : "seta";
   }

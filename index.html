@@ -141,6 +141,15 @@
           <div class="foto"></div>
           <div><h2>bora automatizar?</h2><p>rafa florencio<br>dados, BI e automação</p>
           <div class="botoes"><a class="gel principal" href="https://www.linkedin.com/in/rafael-florencio-90a0811b7/" target="_blank" rel="noopener">LinkedIn ↗</a><a class="gel" href="mailto:rafaalexandreflorencio@gmail.com">E-mail ↗</a></div></div>
+          <form class="recado" id="recado" novalidate hidden>
+            <p>ou deixa seu contato que eu te chamo:</p>
+            <label><span>nome</span><input name="nome" autocomplete="name" maxlength="80" required></label>
+            <label><span>e-mail</span><input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+            <label><span>telefone</span><input name="telefone" type="tel" autocomplete="tel" maxlength="30" placeholder="opcional"></label>
+            <label><span>recado</span><textarea name="recado" rows="3" maxlength="1500" placeholder="opcional"></textarea></label>
+            <label class="isca" aria-hidden="true"><span>site</span><input name="site" tabindex="-1" autocomplete="off"></label>
+            <div class="enviar"><small class="resposta" role="status">uso só para te responder.</small><button class="gel principal" type="submit">enviar</button></div>
+          </form>
         </div>
       </section>
 
@@ -216,6 +225,7 @@
 <script src="js/genio.js"></script>
 <script src="js/apps.js"></script>
 <script src="js/jogo.js"></script>
+<script src="js/contato.js"></script>
 <script src="js/os.js"></script>
 </body>
 </html>

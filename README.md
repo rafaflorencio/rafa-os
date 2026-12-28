@@ -15,6 +15,7 @@ Site pessoal em formato de computador antigo, em HTML, CSS e JavaScript puros, s
 | `js/fundo.js` | fundos que se mexem (galáxia e mar), em WebGL |
 | `js/icones.js` | logo, sinais e ícones pequenos |
 | `img/icones/`, `img/fundos/` | desenhos originais dos ícones, da galáxia e do mar |
+| `js/contato.js` | formulário de contato, que grava numa planilha por um Apps Script |
 | `js/jogo.js` | quebra-cabeça de deslizar |
 | `img/mesa/` | relógio e papel do lembrete (desenhos originais) e foto do quebra-cabeça |
 | `js/boneco.js` | boneco em pixel art |
