@@ -35,7 +35,7 @@
   $$("[data-mini]").forEach((e) => { e.innerHTML = MINI[e.dataset.mini]; });
   $(".partida .uva").innerHTML = UVA("#6f747a", "partida");
 
-  const FERRAMENTAS = [["PBI", "Power BI", "#e0a80d"], ["fx", "DAX", "#3f7d5a"], ["M", "Power Query", "#2f7d4f"], ["XL", "Excel", "#1b7a45"], ["SAP", "SAP", "#1b78c2"], ["DB", "Databricks", "#e2442f"], ["Py", "Python", "#3873a8"], ["PA", "Power Automate", "#2667d6"], ["VS", "VS Code", "#2180c4"], ["GH", "GitHub", "#3a3f46"], ["Cl", "Claude", "#c96a48"], ["Ob", "Obsidian", "#6f49c9"]];
+  const FERRAMENTAS = [["PBI", "Power BI", "#e0a80d"], ["fx", "DAX", "#3f7d5a"], ["M", "Power Query", "#2f7d4f"], ["XL", "Excel", "#1b7a45"], ["SAP", "SAP", "#1b78c2"], ["DB", "Databricks", "#e2442f"], ["Py", "Python", "#3873a8"], ["PA", "Power Automate", "#2667d6"], ["VS", "VS Code", "#2180c4"], ["GH", "GitHub", "#3a3f46"], ["IA", "IA", "#c96a48"], ["Ob", "Obsidian", "#6f49c9"]];
   $("#ferramentas").innerHTML = FERRAMENTAS.map(([s, n, c]) => `<li><span class="selo" style="--c:${c}">${s}</span>${n}</li>`).join("");
 
   /* ---------- janelas ---------- */
@@ -614,7 +614,7 @@
   /* ---------- mouse ---------- */
   // O cursor é o do sistema, com outra imagem: nunca atrasa. Em troca, com a lente ligada o que se vê num ponto
   // está, na página, alguns pixels para o lado (mais perto dos cantos). Aqui o clique é levado para o que se vê.
-  const INTERATIVO = "button, a, label, input, .peca, .solto, .titulo, .app, .volume";
+  const INTERATIVO = "button, a, input, textarea, label, .peca, .solto, .titulo, .app, .volume";
   function pos(e) {
     const x = e.clientX, y = e.clientY;
     if (!e.isTrusted || !corpo.classList.contains("com-lente")) return [x, y];
@@ -641,6 +641,7 @@
 
   let esperando = 0, tBola = null, quadros = [], bola = 0, debaixo = null, marcado = null, rato = null;
   function tipoCursor(alvo) {
+    if (alvo?.closest?.(".recado")) return alvo.matches("input, textarea") ? "texto" : alvo.closest("button:not(:disabled)") ? "mao" : "seta";
     if (alvo?.closest?.("button:not(:disabled), a, label, input, .solto, .volume")) return "mao";
     return alvo?.closest?.(".folha :is(p, h2, h3, li, dt, dd, td, th)") ? "texto" : "seta";
   }

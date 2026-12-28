@@ -137,7 +137,7 @@ body:not([data-fundo="aurora"]) .fundo-vivo { display: block; } body:not([data-f
 .lado { border-right: 1px solid #c3c8cd; padding: 9px 7px; background: #eef2f7; }
 .lado button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 9px; border-radius: 7px; cursor: pointer; transition: background .15s; }
 .lado button:not([aria-selected="true"]):hover { background: #0000000d; }
-.lado i { width: 18px; height: 18px; } .lado i svg { display: block; width: 100%; }
+.lado i { flex: none; width: 18px; height: 18px; } .lado i svg { display: block; width: 100%; }
 .lado [aria-selected="true"] { background: linear-gradient(#64a3f2, var(--azul)); box-shadow: inset 0 1px #fff5, 0 1px 2px #0003; color: #fff; font-weight: 600; }
 .lado button:focus-visible { outline: 2px solid #123f7c; outline-offset: -2px; }
 .folha { overflow: auto; padding: 18px 22px; user-select: text; -webkit-user-select: text; -webkit-overflow-scrolling: touch; }
@@ -208,8 +208,8 @@ body:not([data-tv="nada"]) :is(.linhas, .reflexo) { display: block; }
    senão o cursor pisca ao cruzar cada pedaço do desenho. O os.js só corrige perto dos cantos, por causa da lente */
 button *, a * { pointer-events: none; }
 html, html * { cursor: url(../img/seta.png) 1 1, default !important; cursor: image-set(url(../img/seta.png) 1x, url(../img/seta-2x.png) 2x) 1 1, default !important; }
-html .folha :is(p, h2, h3, li, dt, dd, td, th), html .folha :is(p, h2, h3, li, dt, dd, td, th) :not(a, button), html [data-cur="texto"] { cursor: url(../img/texto.png) 3 10, text !important; cursor: image-set(url(../img/texto.png) 1x, url(../img/texto-2x.png) 2x) 3 10, text !important; }
-html :is(button:not(:disabled), a, label, label *, input, .solto, .solto *), html [data-cur="mao"] { cursor: url(../img/mao.png) 4 1, pointer !important; cursor: image-set(url(../img/mao.png) 1x, url(../img/mao-2x.png) 2x) 4 1, pointer !important; }
+html .folha :is(p, h2, h3, li, dt, dd, td, th), html .folha :is(p, h2, h3, li, dt, dd, td, th) :not(a, button), html .recado :is(input, textarea), html [data-cur="texto"] { cursor: url(../img/texto.png) 3 10, text !important; cursor: image-set(url(../img/texto.png) 1x, url(../img/texto-2x.png) 2x) 3 10, text !important; }
+html :is(button:not(:disabled), a, label:not(.recado *), label:not(.recado *) *, input:not(.recado *), .solto, .solto *), html [data-cur="mao"] { cursor: url(../img/mao.png) 4 1, pointer !important; cursor: image-set(url(../img/mao.png) 1x, url(../img/mao-2x.png) 2x) 4 1, pointer !important; }
 html [data-cur="seta"] { cursor: url(../img/seta.png) 1 1, default !important; cursor: image-set(url(../img/seta.png) 1x, url(../img/seta-2x.png) 2x) 1 1, default !important; }
 
 /* Safari e Firefox: a franja vermelha e azul vem por sombra */

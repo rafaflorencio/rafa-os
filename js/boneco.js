@@ -128,11 +128,10 @@
   // ---------- reações ao clique ----------
   let ocupado = false, vez = 0, cliques = [];
   const FALAS = {
-    pisca: [["bora automatizar?", "shall we automate it?"], ["isso dá pra automatizar.", "we can automate that."], ["Ctrl+C, Ctrl+V nunca mais.", "no more Ctrl+C, Ctrl+V."]],
-    oculos: [["painel atualizado às 06:00.", "dashboard refreshed at 6:00."], ["rodou sozinho.", "it ran by itself."]],
-    surpresa: [["opa!", "whoa!"], ["de onde vem esse 2?", "where does that 2 come from?"]],
-    risada: [["hahaha", "hahaha"], ["kkkkkk", "lol"]],
-    tonto: [["ei, calma!", "hey, easy!"]]
+    pisca: [["bora automatizar?", "shall we automate it?"], ["isso dá pra automatizar.", "we can automate that."]],
+    oculos: [["+2 horas economizadas por dia!", "+2 hours saved every day!"], ["rodou sozinho.", "it ran by itself."]],
+    surpresa: [["opa!", "whoa!"]],
+    risada: [["hahaha", "hahaha"], ["kkkkkk", "lol"]]
   };
   const escolhe = (k) => { const l = FALAS[k][Math.floor(Math.random() * FALAS[k].length)]; return rot(l[0], l[1]); };
   let tFala;
@@ -180,7 +179,7 @@
     if (cliques.length >= 6) {                 // clicou demais: fica tonto
       cliques = []; ocupado = true; clearInterval(tOculos);
       Object.assign(st, { olhoE: "tonto", olhoD: "tonto", boca: "torta", sobr: 0, oculos: -99, bochecha: false }); desenha();
-      anima("gira", 1200); diz(escolhe("tonto")); volta(1800); return;
+      anima("gira", 1200); fala.classList.remove("on"); volta(1800); return;
     }
     if (ocupado) return;
     ocupado = true;

@@ -46,9 +46,18 @@ table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 13.
 .fundos label { position: relative; display: block; text-align: center; font-size: 12.5px; } .fundos input { position: absolute; opacity: 0; } .fundos img { display: block; width: 100%; height: auto; margin-bottom: 4px; border-radius: 7px; box-shadow: 0 0 0 1px #0004, 0 2px 5px #0003; }
 .fundos input:checked + img { box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--azul); } .fundos input:focus-visible + img { outline: 3px solid #7db4f5; outline-offset: 5px; }
 
+#j-projetos .com-lado { grid-template-columns: 184px minmax(0, 1fr); }
+
 /* contato e lixeira */
 .cartao { display: grid; grid-template-columns: 96px 1fr; gap: 20px; align-items: center; } .cartao .foto { height: 108px; } .cartao .foto svg { width: 100%; height: auto; display: block; margin-top: -8%; } .cartao p { margin: 0 0 12px; }
 .cartao .foto { display: grid; place-items: center; padding: 0 9px; background: linear-gradient(#d9e9fa, #8fb6e0); border-radius: 10px; box-shadow: inset 0 0 0 1px #0b2f5a59, inset 0 2px 7px #0003; overflow: hidden; }
+.recado { grid-column: 1 / -1; display: grid; gap: 8px; border-top: 1px solid #c3c8cd; padding-top: 13px; } .recado[hidden] { display: none; } .cartao .recado p { margin: 0; }
+.recado label { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: baseline; } .recado label span { text-align: right; color: #4a5058; }
+.recado :is(input, textarea) { font: inherit; color: #111; min-width: 0; padding: 4px 8px; border: 1px solid #9aa1a9; border-top-color: #757c85; border-radius: 5px; background: #fff; box-shadow: inset 0 1px 2px #0003; resize: none; outline: none; transition: box-shadow .15s, border-color .15s; }
+.recado :is(input, textarea)::placeholder { color: #6c737b; } .recado :is(input, textarea):focus { border-color: #4f8fe0; box-shadow: 0 0 0 3px #7db4f5b0, inset 0 1px 2px #0002; } .recado [aria-invalid="true"] { border-color: #c0392b; }
+.recado .isca { position: absolute; left: -9999px; }
+.enviar { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 36px; padding-left: 72px; } .enviar small { color: #555c64; font-size: 12px; line-height: 1.35; } .enviar .gel { flex: none; } .enviar button { transition: opacity .2s, transform var(--mola-pula); } .enviar button:disabled { opacity: .6; }
+.enviar .erro { color: #a02c20; } .enviar .foi { color: #1c6b3c; font-weight: 600; }
 .botoes { display: flex; flex-wrap: wrap; gap: 10px; } a.gel { color: #111; }
 .lixo { display: flex; flex-direction: column; overflow: hidden; }
 .arquivos { flex: 1; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); align-content: start; gap: 8px; padding: 16px 12px; }
@@ -61,6 +70,7 @@ table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 13.
   .folha ul:not([class]) li { font-size: 16px; } .folha .ficha { grid-template-columns: 1fr; } .folha .ficha div { display: block; } h3 { font-size: 18px; }
   .controles li { flex-direction: column; gap: 0; } .controles span { white-space: normal; } th, td { padding: 6px 7px; }
   .visor-t { height: 270px; padding: 16px; } .visor-t p { font-size: 16px; } .faixas button { padding: 11px 14px; font-size: 15px; } .comandos button { width: 40px; height: 40px; } .comandos #t-tocar { width: 46px; height: 46px; }
-  #j-projetos .lado { overflow-x: auto; } #j-projetos .lado button { width: auto; flex: 1 0 auto; } #j-projetos .lado i { display: none; } .fundo-lixo { flex-direction: column; align-items: stretch; text-align: center; }
-  #j-contato:not(.copia) { height: auto !important; } .cartao p { font-size: 15px; }
+  #j-projetos .com-lado { grid-template-columns: minmax(0, 1fr); } #j-projetos .lado { overflow-x: auto; } #j-projetos .lado button { width: auto; flex: 1 0 auto; } #j-projetos .lado i { display: none; } .fundo-lixo { flex-direction: column; align-items: stretch; text-align: center; }
+  #j-contato:not(.copia) { height: auto !important; max-height: calc(100% - 44px - var(--dock) - 40px); } #j-contato .corpo { overflow: auto; } .cartao p { font-size: 15px; }
+  .recado :is(input, textarea) { font-size: 16px; padding: 7px 9px; } .recado label { font-size: 15px; }
 }
