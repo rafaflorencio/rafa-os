@@ -1,6 +1,6 @@
 /* rafa-os: formulário de contato. Manda para um Apps Script, que grava numa planilha do Google */
 {
-  const ENDERECO = "";                   // implantação do Apps Script; vazio, o formulário não aparece
+  const ENDERECO = "https://script.google.com/macros/s/AKfycbwswtFgIu0xgsyI6u_qEkkNhv4Bg-3NwgU3PfRnblKVhhT3sOyjsO9uxMmmgGwgid5p/exec";                   // implantação do Apps Script; vazio, o formulário não aparece
   const f = document.querySelector("#recado"), aviso = f.querySelector(".resposta"), botao = f.querySelector("button"), rotulo = botao.textContent, nota = aviso.textContent;
   const campos = [...f.querySelectorAll("input, textarea")];
   let abertoEm = 0, enviando = false;
