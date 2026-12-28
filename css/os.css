@@ -62,13 +62,28 @@ body:not([data-fundo="aurora"]) .fundo-vivo { display: block; } body:not([data-f
 .atalhos .sel .rot, .atalhos .app:focus-visible .rot { background: var(--azul); text-shadow: none; }
 .levado { z-index: 4; opacity: .85; }
 
-/* relógio e lembrete */
-.solto { position: absolute; left: 46px; }
-.relogio { top: 62px; width: 128px; height: 128px; filter: drop-shadow(0 6px 9px #0007); }
-.relogio svg { width: 100%; height: 100%; display: block; } .relogio g path { transform-origin: 50px 50px; }
+/* relógio, lembrete e jogo. Caixa do relógio e papel são modelos 3D; o que muda ou se lê é desenhado aqui */
+.solto { position: absolute; left: 44px; }
+.solto > img { position: absolute; display: block; pointer-events: none; }
+.relogio { top: 50px; width: 142px; height: 142px; border-radius: 34px; }
+.relogio::before { content: ""; position: absolute; inset: 5px 4px 3px; border-radius: 32px; box-shadow: 0 5px 11px #0009, 0 1px 3px #0007; }
+.relogio > img, .relogio svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.relogio path { fill: #17181a; } .relogio .sombra { opacity: .2; } .relogio #r-s { fill: #c9372c; }
+.relogio text { text-anchor: middle; font: 700 6.600px var(--fonte, "Lucida Grande", "Open Sans", sans-serif); fill: #f3f4f5; letter-spacing: .5px; text-transform: uppercase; } .relogio #r-ap { fill: #17181a; font-size: 6px; }
 #r-s { transition: transform .32s cubic-bezier(.3, 2.2, .5, 1); }
-.lembrete { top: 216px; left: 34px; width: 172px; padding: 22px 14px 16px; font: 400 15.500px/1.3 "Marker Felt", "Kalam", cursive; color: #37310f; background: linear-gradient(#e9d95d 0 12px, #fdf39a 12px, #fbec7c); border-radius: 3px; box-shadow: 0 7px 14px #0006, 0 1px 2px #0005; }
+.lembrete { top: 208px; left: 40px; width: 172px; height: 150px; padding: 17px 15px 0 14px; font: 400 15.500px/1.3 "Marker Felt", "Kalam", cursive; color: #2b260f; }
+.lembrete > img { left: -36px; top: -44px; width: 241px; height: 241px; }
+.lembrete p { position: relative; margin: 0; transform: rotate(-1deg); }
 .lembrete b { display: block; font-size: 19px; line-height: 1.15; font-weight: 700; margin-bottom: 6px; }
+.jogo { top: 384px; width: 164px; height: 164px; padding: 5px; border-radius: 9px; background: linear-gradient(150deg, #f4f5f6, #b4b8bd 38%, #dfe1e4 55%, #90959b); box-shadow: 0 6px 13px #0008, 0 1px 3px #0007, inset 0 0 0 .5px #6a6f75, inset 0 1px 0 #fff; box-sizing: border-box; }
+.quadro { position: relative; width: 100%; height: 100%; border-radius: 4px; overflow: hidden; background: #d9dbde; box-shadow: inset 0 1px 4px #0009; outline: none; }
+.quadro:focus-visible { outline: 3px solid var(--azul); outline-offset: 5px; }
+.peca { position: absolute; left: 0; top: 0; width: 25%; height: 25%; transition: transform .17s cubic-bezier(.3, .1, .2, 1), opacity .5s; }
+.rapido .peca { transition-duration: .11s; }
+.peca::before { content: ""; position: absolute; inset: .5px; border-radius: 2.500px; background: url(../img/mesa/tigre.webp) calc(var(--c) * 100% / 3) calc(var(--l) * 100% / 3) / 400% 400%; box-shadow: inset 0 0 0 .5px #0006, inset 0 1px 0 #ffffff73, 0 1px 2px #0007; }
+.vaga { opacity: 0; } .montado .vaga { opacity: 1; }
+.aviso { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.credito { display: block; margin-top: 10px; } .credito a { color: inherit; }
 @media (max-width: 1180px) { .solto { display: none; } }
 
 /* Dock: prateleira de metal. Os ícones ficam em pé nela e o reflexo aparece no tampo */
@@ -188,7 +203,6 @@ body:not([data-tv="nada"]) :is(.linhas, .reflexo) { display: block; }
 /* enquanto algo se mexe, uma leitura só: ninguém vê o serrilhado de uma janela em movimento */
 .com-lente.mexendo .imagem { filter: url(#vidro-leve); }
 /* e o ponteiro dos segundos salta de uma vez: o quique dele refazia a tela 20 vezes por segundo */
-.com-lente #r-s { transition: none; }
 
 /* cursores: o CSS decide, e assim a troca é na hora. O que está dentro de um botão não conta como outro elemento,
    senão o cursor pisca ao cruzar cada pedaço do desenho. O os.js só corrige perto dos cantos, por causa da lente */
@@ -236,7 +250,8 @@ body:not(.com-lente)[data-tv="forte"] .menu > button { text-shadow: -.8px 0 #ff3
   #j-ajustes:not(.copia) { height: auto !important; }
   .titulo { height: 42px; font-size: 15px; } .luzes { gap: 15px; left: 7px; } .luzes button { width: 20px; height: 20px; } .luzes button::before { inset: -12px -8px; } .luzes button::after { height: 6.500px; left: 4px; right: 4px; } .luzes svg { width: 18px; height: 18px; }
   .luzes .cresce { display: none; }
-  .solto.lembrete { display: block; left: 24px; top: auto; bottom: 130px; }
+  .solto { display: block; left: 24px; } .relogio { top: 62px; } .lembrete, .jogo { top: auto; bottom: 130px; }
+  .solto.jogo { left: auto; right: 24px; width: min(164px, 100vw - 234px); height: min(164px, 100vw - 234px); }
   .com-lado { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); } .lado { display: flex; gap: 6px; padding: 6px; border-right: 0; border-bottom: 1px solid #a4a9af; } .lado button { padding: 11px 8px; justify-content: center; font-size: 15px; }
   .folha { padding: 16px; } .folha p { font-size: 16px; } .ola { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; } h2 { font-size: 22px; }
   .folha dl { grid-template-columns: 1fr; gap: 6px; } .folha dl div { display: flex; justify-content: space-between; } .folha dt, .folha dd { font-size: 14.5px; }

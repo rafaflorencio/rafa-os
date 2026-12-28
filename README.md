@@ -15,6 +15,10 @@ Site pessoal em formato de computador antigo, em HTML, CSS e JavaScript puros, s
 | `js/fundo.js` | fundos que se mexem (galáxia e mar), em WebGL |
 | `js/icones.js` | logo, sinais e ícones pequenos |
 | `img/icones/`, `img/fundos/` | desenhos originais dos ícones, da galáxia e do mar |
+| `js/jogo.js` | quebra-cabeça de deslizar |
+| `img/mesa/` | relógio e papel do lembrete (desenhos originais) e foto do quebra-cabeça |
 | `js/boneco.js` | boneco em pixel art |
 
 Para ver: `python3 -m http.server` na pasta e abrir `localhost:8000`.
+
+Foto do tigre: [Portrait of a tiger](https://www.flickr.com/photos/renemensen/12638882865), de Alias 0591, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), com recorte e ajuste de cor.

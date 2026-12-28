@@ -396,20 +396,23 @@
   som(comSom);
 
   /* ---------- mesa viva ---------- */
-  $("#relogio").innerHTML = `<svg viewBox="0 0 100 100"><defs><radialGradient id="r-f" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#4a525b"/><stop offset="1" stop-color="#0c0f12"/></radialGradient><linearGradient id="r-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset="1" stop-color="#8d959e"/></linearGradient><linearGradient id="r-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity=".03"/></linearGradient></defs>
-    <circle cx="50" cy="50" r="48" fill="url(#r-a)"/><circle cx="50" cy="50" r="43.500" fill="url(#r-f)"/>
-    ${[...Array(60)].map((_, i) => `<path d="M50 ${i % 5 ? 10.500 : 10}v${i % 5 ? 2.500 : 6}" stroke="#fff" stroke-opacity="${i % 5 ? .4 : .95}" stroke-width="${i % 5 ? .8 : 1.800}" stroke-linecap="round" transform="rotate(${i * 6} 50 50)"/>`).join("")}
-    <g stroke-linecap="round" stroke="#fff"><path id="r-h" d="M50 54V29" stroke-width="4"/><path id="r-m" d="M50 55V17" stroke-width="2.800"/><path id="r-s" d="M50 60V14" stroke="#ff8a3d" stroke-width="1.200"/></g><circle cx="50" cy="50" r="2.600" fill="#ff8a3d"/>
-    <path d="M9 42a42 42 0 0 1 82 0Q50 58 9 42z" fill="url(#r-v)"/></svg>`;
+  // a caixa e o mostrador são uma imagem; ponteiros e letras são desenhados por cima, para girar e ficar nítidos
+  $("#relogio").innerHTML = `<img src="img/mesa/relogio.webp" alt="" draggable="false"><svg viewBox="0 0 100 100"><g transform="translate(50 49)">
+    <text id="r-ap" y="-39.400"></text><text id="r-dia" y="45.200"></text>
+    <g class="sombra" transform="translate(.5 1)"><path class="r-h" d="M-1.900 6-1.100-20.500h2.200L1.900 6z"/><path class="r-m" d="M-1.600 7-.8-30.500H.8L1.600 7z"/></g>
+    <path class="r-h" d="M-1.900 6-1.100-20.500h2.200L1.900 6z"/><path class="r-m" d="M-1.600 7-.8-30.500H.8L1.600 7z"/>
+    <path id="r-s" d="M-.7 9.500-.35-32.500h.7L.7 9.500z"/><circle r="2.700" fill="#c9372c"/><circle r="1" cy="-.6" fill="#f0a49c"/></g></svg>`;
   let volta = 0;
   function ponteiros() {
     const a = new Date(), s = a.getSeconds(), m = a.getMinutes() + s / 60, h = a.getHours() % 12 + m / 60;
     volta = volta ? Math.max(volta + 6, 0) : s * 6; if (Math.round(volta / 6) % 60 !== s) volta = s * 6;
-    $("#r-h").style.transform = `rotate(${h * 30}deg)`; $("#r-m").style.transform = `rotate(${m * 6}deg)`; $("#r-s").style.transform = `rotate(${volta}deg)`;
+    $$(".r-h").forEach((p) => { p.style.transform = `rotate(${h * 30}deg)`; }); $$(".r-m").forEach((p) => { p.style.transform = `rotate(${m * 6}deg)`; });
+    $("#r-ap").textContent = a.getHours() < 12 ? "AM" : "PM"; $("#r-dia").textContent = a.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "");
+    $("#r-s").style.transform = `rotate(${volta}deg)`;
   }
   ponteiros(); setInterval(() => { if (!document.hidden) ponteiros(); }, 1000);
 
-  // ícones, relógio e lembrete dá para arrastar com o mouse
+  // ícones, relógio, lembrete e jogo dá para arrastar com o mouse
   const soltos = [...$$(".atalhos .app"), ...$$(".solto")];
   soltos.forEach((el) => el.addEventListener("pointerdown", (e) => {
     if (e.button || e.pointerType !== "mouse") return;
@@ -423,7 +426,9 @@
     };
     const fim = () => {
       removeEventListener("pointermove", move); el.classList.remove("levado");
-      if (foi) el.addEventListener("click", (ev) => { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
+      if (!foi) return;
+      const engole = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      el.addEventListener("click", engole, true); setTimeout(() => el.removeEventListener("click", engole, true), 60);
     };
     addEventListener("pointermove", move); addEventListener("pointerup", fim, { once: true });
   }));
@@ -609,7 +614,7 @@
   /* ---------- mouse ---------- */
   // O cursor é o do sistema, com outra imagem: nunca atrasa. Em troca, com a lente ligada o que se vê num ponto
   // está, na página, alguns pixels para o lado (mais perto dos cantos). Aqui o clique é levado para o que se vê.
-  const INTERATIVO = "button, a, label, input, .solto, .titulo, .app, .volume";
+  const INTERATIVO = "button, a, label, input, .peca, .solto, .titulo, .app, .volume";
   function pos(e) {
     const x = e.clientX, y = e.clientY;
     if (!e.isTrusted || !corpo.classList.contains("com-lente")) return [x, y];
