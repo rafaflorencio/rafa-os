@@ -102,7 +102,7 @@
       <section class="janela" id="j-penso" data-nome="como eu penso" data-w="700" data-h="430" role="dialog" aria-label="como eu penso" hidden>
         <div class="corpo folha pensar">
           <div class="calc" role="group" aria-label="Calculadora">
-            <div class="visor" aria-live="polite"><span id="calc-conta"></span><span id="calc-nota"></span></div>
+            <div class="visor" aria-live="polite"><span id="calc-conta" class="conta"></span><span id="calc-nota" class="nota-c"></span></div>
             <div class="teclas"><button type="button">7</button><button type="button">8</button><button type="button">9</button><button type="button" class="op" aria-label="dividir">÷</button><button type="button">4</button><button type="button">5</button><button type="button">6</button><button type="button" class="op" aria-label="vezes">×</button><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button" class="op" aria-label="menos">−</button><button type="button">0</button><button type="button" aria-label="vírgula">,</button><button type="button" aria-label="limpar">C</button><button type="button" class="op" aria-label="mais">+</button><button type="button" class="op igual" aria-label="igual">=</button></div>
           </div>
           <div>
@@ -127,9 +127,9 @@
           </div>
           <div class="comandos">
             <button type="button" id="t-volta" aria-label="Faixa anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h2.500v10H2zM14 3v10L5.500 8z"/></svg></button>
-            <button type="button" id="t-tocar"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="pausa" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z"/></svg></button>
+            <button type="button" id="t-tocar" class="tocar"><svg class="play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg><svg class="pausa" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.500v12H3zM9.500 2H13v12H9.500z"/></svg></button>
             <button type="button" id="t-vai" aria-label="Próxima faixa"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.500 3H14v10h-2.500zM2 3l8.500 5L2 13z"/></svg></button>
-            <div class="trilho"><div id="t-fio"></div></div>
+            <div class="trilho"><div id="t-fio" class="fio"></div></div>
           </div>
           <ol class="faixas"><li><button type="button"><span>1</span><span>Design</span><span>2015</span></button></li><li><button type="button"><span>2</span><span>Financeiro e administrativo</span><span>2019</span></button></li><li><button type="button"><span>3</span><span>Automação</span><span>2025</span></button></li><li><button type="button"><span>4</span><span>Dashboards</span><span>2026</span></button></li><li><button type="button"><span>5</span><span>Dados no Financeiro</span><span>hoje</span></button></li></ol>
         </div>

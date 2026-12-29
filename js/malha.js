@@ -19,7 +19,7 @@ const Malha = (() => {
       solto.setAttribute("xmlns", "http://www.w3.org/2000/svg"); solto.setAttribute("width", w || 1); solto.setAttribute("height", h || 1);
       const cor = getComputedStyle(originais[i]); solto.setAttribute("style", `fill:${cor.fill};stroke:${cor.stroke};stroke-width:${cor.strokeWidth};stroke-linecap:${cor.strokeLinecap}`);
       img.src = "data:image/svg+xml," + encodeURIComponent(solto.outerHTML); img.alt = "";
-      img.style.cssText = `display:block;width:${w}px;height:${h}px;opacity:${cor.opacity};position:${cor.position};inset:${cor.position === "absolute" ? cor.inset : "auto"}`;
+      img.style.cssText = `display:${cor.display === "none" ? "none" : "block"};width:${w}px;height:${h}px;opacity:${cor.opacity};margin:${cor.margin};flex:none;filter:${cor.filter};position:${cor.position};inset:${cor.position === "absolute" ? cor.inset : "auto"}`;
       s.replaceWith(img);
     });
     return modelo;
@@ -34,8 +34,22 @@ const Malha = (() => {
   function criar(janela, larg, alt, colunas, linhas, camada) {
     const grupo = document.createElement("div"), modelo = copiar(janela), w = larg / colunas, h = alt / linhas, pedacos = [];
     const rolagem = [...janela.querySelectorAll(".folha, .corpo")].map((e, i) => [i, e.scrollTop]).filter((r) => r[1]);
-    const sombra = document.createElement("div"); sombra.className = "sombra"; sombra.style.cssText = `width:${larg}px;height:${alt}px`;
-    grupo.className = "malha"; grupo.setAttribute("aria-hidden", "true"); grupo.append(sombra);
+    grupo.className = "malha"; grupo.setAttribute("aria-hidden", "true");
+    // a sombra é pintada com o contorno da malha, então acompanha qualquer curva. É um borrão: num quarto do tamanho não se nota
+    const S = 4, mesa = document.getElementById("mesa"), sombra = document.createElement("canvas"), tinta = sombra.getContext("2d");
+    sombra.className = "sombra"; sombra.width = Math.ceil(mesa.clientWidth / S); sombra.height = Math.ceil(mesa.clientHeight / S);
+    sombra.style.cssText = `width:${sombra.width * S}px;height:${sombra.height * S}px`; grupo.append(sombra);
+    const contorno = [];                   // índices dos pontos da borda, em volta
+    for (let c = 0; c <= colunas; c++) contorno.push(c);
+    for (let l = 1; l <= linhas; l++) contorno.push(l * (colunas + 1) + colunas);
+    for (let c = colunas - 1; c >= 0; c--) contorno.push(linhas * (colunas + 1) + c);
+    for (let l = linhas - 1; l > 0; l--) contorno.push(l * (colunas + 1));
+    function sombrear(p) {
+      const longe = sombra.width * 2;      // a forma fica fora da tela: só a sombra dela aparece
+      tinta.clearRect(0, 0, sombra.width, sombra.height); tinta.beginPath();
+      contorno.forEach((i) => tinta.lineTo(p[i][0] / S - longe, p[i][1] / S)); tinta.closePath();
+      [[18, 44, ".5"], [4, 12, ".33"]].forEach(([y, borrao, forca]) => { tinta.shadowOffsetX = longe; tinta.shadowOffsetY = y / S; tinta.shadowBlur = borrao / S; tinta.shadowColor = `rgba(0,0,0,${forca})`; tinta.fill(); });
+    }
     for (let l = 0; l < linhas; l++) for (let c = 0; c < colunas; c++) {
       const f = document.createElement("div"), copia = modelo.cloneNode(true), dir = c < colunas - 1 ? 1 : 0, bai = l < linhas - 1 ? 1 : 0;   // 1 px por cima do vizinho, para não abrir fresta
       f.className = "fatia"; f.style.cssText = `width:${w + dir}px;height:${h + bai}px`;
@@ -53,7 +67,7 @@ const Malha = (() => {
         pedacos.forEach(([f, c, l]) => {
           f.style.transform = perspectiva(w, h, em(c, l), em(c + 1, l), em(c + 1, l + 1), em(c, l + 1));
         });
-        sombra.style.transform = perspectiva(larg, alt, em(0, 0), em(colunas, 0), em(colunas, linhas), em(0, linhas));
+        sombrear(p);
       },
       tirar() { grupo.remove(); }
     };

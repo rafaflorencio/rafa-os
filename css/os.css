@@ -180,7 +180,7 @@ fieldset small { display: block; margin-top: 4px; font-size: 12px; color: #555c6
 .genio { position: absolute; inset: 0; z-index: 7000; pointer-events: none; overflow: hidden; }
 .fatia { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; will-change: transform; contain: strict; }
 .malha { position: absolute; left: 0; top: 0; pointer-events: none; }
-.sombra { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 12px; box-shadow: 0 18px 44px #00000080, 0 4px 12px #0005; }
+.malha .sombra { position: absolute; left: 0; top: 0; }
 .copia { position: absolute; z-index: auto !important; pointer-events: none; box-shadow: inset 0 1px #fff !important; visibility: inherit !important; opacity: 1 !important; transform: none; }
 .copia * { animation: none !important; transition: none !important; }
 .mini .ico { overflow: visible; } .mini:not(.chegando) .ico { -webkit-box-reflect: below -4px linear-gradient(#0000 62%, #0005); } .mini .copia { max-width: none; contain: strict; }
