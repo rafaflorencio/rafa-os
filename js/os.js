@@ -17,7 +17,7 @@
     }
     return { duration: total * 1000, easing: curvas ? `linear(${p.join()})` : "cubic-bezier(.2,.9,.25,1)" };
   }
-  const M = { abre: mola(.46, .24), firme: mola(.36), pula: mola(.5, .3) };
+  const M = { abre: mola(.46, .14), firme: mola(.36), pula: mola(.5, .3) };
   document.documentElement.style.setProperty("--mola", `${M.firme.duration}ms ${M.firme.easing}`);
   document.documentElement.style.setProperty("--mola-pula", `${M.pula.duration}ms ${M.pula.easing}`);
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));

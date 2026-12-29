@@ -23,7 +23,7 @@ const Apps = (() => {
       const id = atual = b.dataset.projeto; folha.setAttribute("aria-labelledby", b.id);
       if (!prontos.has(id)) {
         try {
-          await sis.carregando(fetch(`projetos/${id}.html`).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then((t) => prontos.set(id, t)));
+          await sis.carregando(fetch(`projetos/${id}.html`, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then((t) => prontos.set(id, t)));
         } catch { if (atual === id) folha.innerHTML = "<p>Não consegui abrir este projeto. Confira a internet e clique nele de novo.</p>"; return; }
       }
       if (atual !== id) return;            // já clicaram em outro enquanto este baixava

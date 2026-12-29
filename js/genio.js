@@ -15,8 +15,8 @@ const Genio = (() => {
   }
   // ida: recua um pouco, pega embalo e entra no Dock freando
   const ida = (t) => { const e = t * t * t * (t * (6 * t - 15) + 10); return e * .8 + t * t * (3 - 2 * t) * .2 - (t < .34 ? .045 * Math.sin(Math.PI * t / .34) ** 2 : 0); };
-  // volta: mola que passa só 2,5% do ponto e assenta, a mesma medida de quando uma janela abre
-  const volta = (t) => { const z = .76, w = 10.8, d = w * Math.sqrt(1 - z * z), e = Math.exp(-z * w * t); return t >= 1 ? 0 : e * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); };
+  // volta: mola que passa só 0,5% do ponto e assenta, a mesma medida de quando uma janela abre
+  const volta = (t) => { const z = .86, w = 12.5, d = w * Math.sqrt(1 - z * z), e = Math.exp(-z * w * t); return t >= 1 ? 0 : e * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); };
 
   function correr(janela, caixa, alvo, voltando, ms) {
     const base = document.getElementById("mesa").getBoundingClientRect();
