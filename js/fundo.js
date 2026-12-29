@@ -1,39 +1,37 @@
-/* fundos que se mexem: a galáxia gira devagar e pisca, a onda corre.
-   São imagens prontas que a placa de vídeo empurra aos poucos, sempre no mesmo rumo. Duas cópias se revezam:
-   enquanto uma volta ao começo a outra está visível, e o movimento parece não ter emenda. */
+/* fundos que se mexem, feitos de fotos em alta definição (3840 x 2400; em tela pequena, 2240 x 1400).
+   A galáxia vem em duas camadas, o gás e as estrelas: o gás gira muito devagar e só as estrelas piscam, então a foto nunca borra.
+   No mar, um mapa diz para onde a água corre em cada ponto. Duas cópias da foto se revezam nesse rumo: enquanto uma volta
+   ao começo a outra está visível, e o movimento parece não ter emenda. */
 const Fundo = (() => {
-  const CENAS = { galaxia: ["galaxia"], mar: ["mar", "mar-fluxo"] };
+  const CENAS = { galaxia: ["galaxia*", "estrelas*"], mar: ["mar*", "mar-fluxo", "mar-mini"] };   // com * existe a versão 4k
   const VERT = "attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
-  const COMUM = `precision highp float;varying vec2 v;uniform sampler2D a,b;uniform vec2 tam,mira;uniform float t;
-    vec2 cobre(){vec2 q=vec2(v.x,1.-v.y)-.5;float r=tam.x/tam.y/1.6;q*=r>1.?vec2(1.,1./r):vec2(r,1.);return q*.95+.5+mira;}`;
+  const COMUM = `precision highp float;varying vec2 v;uniform sampler2D a,b,c;uniform vec2 tam,mira;uniform float t;
+    vec2 cobre(){vec2 q=vec2(v.x,1.-v.y)-.5;float r=tam.x/tam.y/1.6;q*=r>1.?vec2(1.,1./r):vec2(r,1.);return q*.96+.5+mira;}`;
   const FRAG = {
     galaxia: `${COMUM}
       float acaso(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-      vec3 estrelas(vec2 q,float cel,float chance,float raio){
-        vec2 g=q*cel,i=floor(g),f=fract(g);float n=acaso(i);if(n>chance)return vec3(0.);
-        vec2 c=.2+.6*vec2(acaso(i+7.),acaso(i+13.));float d=length(f-c)*tam.x/cel,k=acaso(i+29.),r=raio*(.6+.7*k*k);
-        float luz=exp(-d*d/(r*r))+.1*exp(-d/(r*2.2));
-        return luz*(.45+.55*k)*(.72+.28*sin(t*(.5+2.2*acaso(i+3.))+k*6.28))*mix(vec3(.8,.9,1.),vec3(1.,.84,.7),step(.8,acaso(i+17.)));}
-      vec2 gira(vec2 u,float f){
-        vec2 q=(u-vec2(.52,.49))*vec2(1.,.625);float c=.9563,s=-.2924;
-        vec2 d=vec2(c*q.x+s*q.y,(-s*q.x+c*q.y)/.29);float w=f*.13/(1.+length(d)*7.),cw=cos(w),sw=sin(w);
-        d=vec2(cw*d.x-sw*d.y,sw*d.x+cw*d.y);d.y*=.29;return vec2(c*d.x-s*d.y,s*d.x+c*d.y)*vec2(1.,1.6)+vec2(.52,.49);}
-      void main(){vec2 u=cobre();float f=fract(t/26.),h=fract(f+.5);
-        vec3 c=mix(texture2D(a,gira(u,f-.5)).rgb,texture2D(a,gira(u,h-.5)).rgb,abs(f*2.-1.));
-        vec2 e=(u+mira*.8)*vec2(1.,.625);
-        c+=estrelas(e,70.,.32,.62)+estrelas(e+3.7,34.,.3,.85)+estrelas(e+9.1,11.,.2,1.35);
-        gl_FragColor=vec4(c,1.);}`,
+      vec2 gira(vec2 u,float w){vec2 q=(u-vec2(.498,.506))*vec2(1.,.625);float s=sin(w),k=cos(w);return vec2(k*q.x-s*q.y,s*q.x+k*q.y)*vec2(1.,1.6)+vec2(.498,.506);}
+      void main(){vec2 u=cobre();
+        vec3 gas=texture2D(a,gira(u,.011*sin(t*.07))).rgb,e=texture2D(b,u+mira*.35).rgb;
+        vec2 cel=floor((u+mira*.35)*vec2(150.,94.));float n=acaso(cel),k=.5+.5*sin(t*(.6+2.4*acaso(cel+3.))+n*6.28);
+        gl_FragColor=vec4(gas+e*mix(1.,.45+.8*k,step(.45,n)),1.);}`,
     mar: `${COMUM}
-      void main(){vec2 u=cobre();vec3 m=texture2D(b,u).rgb;vec2 d=(m.rg*2.-1.)*vec2(1.,1.6);float face=m.b;
-        u.y+=.0035*sin(t*.55+u.x*5.)*(1.-face*.5);
-        float z=.5*sin(u.x*7.+u.y*3.)+.5*sin(u.y*9.-u.x*4.),f=fract(t/9.+z*.35),h=fract(f+.5);vec2 rumo=d*mix(-.022,.040,face);
-        vec3 c=mix(texture2D(a,u+rumo*(f-.5)).rgb,texture2D(a,u+rumo*(h-.5)).rgb,abs(f*2.-1.));
-        c*=1.+.045*sin(t*.7+u.x*4.-u.y*6.);gl_FragColor=vec4(c,1.);}`
+      void main(){vec2 u=cobre();vec3 m=texture2D(b,u).rgb;vec2 d=(m.rg*255.-128.)/127.;float forca=min(1.,length(d)*2.);
+        u.y+=.0022*sin(t*.6+u.x*5.)*forca;d*=vec2(1.,1.6)*.024;
+        float f=fract(t/7.+m.b*1.6),h=fract(f+.5),p=abs(f*2.-1.);
+        vec3 base=texture2D(c,u).rgb,cor=mix(texture2D(a,u-d*(f-.5)).rgb,texture2D(a,u-d*(h-.5)).rgb,p);
+        // a mistura de duas cópias perde contraste; isto devolve o que se perdeu e mantém a nitidez igual o ciclo todo
+        cor=base+(cor-base)*mix(1.,1./sqrt(p*p+(1.-p)*(1.-p)),.75*forca);
+        gl_FragColor=vec4(cor,1.);}`
   };
   let tela, gl, cena = null, atual = "", intervalo = 33, junto = null, quadro = -1, parado = false, ultimo = 0, tempo = 8, rodando = false, falhou = false;
   const prontas = {}, mira = [0, 0];
 
-  const baixar = (n) => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = `img/fundos/${n}.webp`; });
+  // a foto grande só é baixada quando a tela tem pontos para mostrá-la
+  const largura = () => Math.max(tela.clientWidth || innerWidth, (tela.clientHeight || innerHeight) * 1.6) * (devicePixelRatio || 1);
+  const grande = () => largura() > 1500 && Math.min(innerWidth, innerHeight) > 640 && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096;
+  const baixar = async (n) => { const i = new Image(); i.src = `img/fundos/${n.replace("*", grande() ? "-4k" : "")}.webp`; await i.decode(); return i; };
+  const semGL = (nome) => { tela.style.background = nome === "mar" ? "url(img/fundos/mar.webp) center / cover" : "url(img/fundos/estrelas.webp) center / cover, url(img/fundos/galaxia.webp) center / cover"; tela.style.backgroundBlendMode = "screen"; };
   function programa(nome) {
     const p = gl.createProgram();
     [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG[nome]]].forEach(([tipo, fonte]) => { const s = gl.createShader(tipo); gl.shaderSource(s, fonte); gl.compileShader(s); gl.attachShader(p, s); });
@@ -45,24 +43,25 @@ const Fundo = (() => {
     const imagens = await Promise.all(CENAS[nome].map(baixar)), p = programa(nome);
     const texturas = imagens.map((img) => {
       const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-      [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); return x;
+      const mip = window.WebGL2RenderingContext && gl instanceof WebGL2RenderingContext && img.width > 1000; if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+      [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v)); return x;
     });
-    return (prontas[nome] = { p, texturas, u: Object.fromEntries(["t", "tam", "mira", "a", "b"].map((k) => [k, gl.getUniformLocation(p, k)])) });
+    return (prontas[nome] = { p, texturas, u: Object.fromEntries(["t", "tam", "mira", "a", "b", "c"].map((k) => [k, gl.getUniformLocation(p, k)])) });
   }
   function ligarGL() {
-    gl = tela.getContext("webgl", { alpha: false, antialias: false, depth: false }); if (!gl) { falhou = true; return; }
+    const op = { alpha: false, antialias: false, depth: false }; gl = tela.getContext("webgl2", op) || tela.getContext("webgl", op); if (!gl) { falhou = true; return; }
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   }
   function medir() {
     const w = tela.clientWidth, h = tela.clientHeight; if (!w) return;
-    const k = Math.min(devicePixelRatio || 1, 1600 / Math.max(w, h), 1.25), W = Math.round(w * k), H = Math.round(h * k);
+    const k = Math.min(devicePixelRatio || 1, 3840 / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k);
     if (tela.width !== W || tela.height !== H) { tela.width = W; tela.height = H; }
   }
   function pintar(t) {
     if (!cena || gl.isContextLost()) return;
     gl.viewport(0, 0, tela.width, tela.height); gl.useProgram(cena.p);
-    cena.texturas.forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(cena.u["ab"[i]], i); });
+    cena.texturas.forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(cena.u["abc"[i]], i); });
     gl.uniform1f(cena.u.t, t); gl.uniform2f(cena.u.tam, tela.width, tela.height); gl.uniform2f(cena.u.mira, mira[0], mira[1]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -80,10 +79,11 @@ const Fundo = (() => {
       if (!CENAS[nome]) { cena = null; return; }
       if (!gl && !falhou) {
         ligarGL();
-        tela.addEventListener("webglcontextlost", () => { falhou = true; rodando = false; tela.style.background = `url(img/fundos/${atual}.webp) center / cover`; });
+        tela.addEventListener("webglcontextlost", () => { falhou = true; rodando = false; semGL(atual); });
       }
-      if (falhou) { tela.style.background = `url(img/fundos/${nome}.webp) center / cover`; return; }
+      if (falhou) { semGL(nome); return; }
       const c = await preparar(nome); if (atual !== nome) return;      // já escolheram outro
+      Object.keys(prontas).forEach((o) => { if (o !== nome) { prontas[o].texturas.forEach((x) => gl.deleteTexture(x)); gl.deleteProgram(prontas[o].p); delete prontas[o]; } });   // só uma foto grande na memória
       cena = c; medir(); pintar(tempo);
       if (!calmo) { rodando = true; requestAnimationFrame(passo); }
     },
