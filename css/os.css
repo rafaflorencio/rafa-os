@@ -149,7 +149,7 @@ body:not([data-fundo="aurora"]) .fundo-vivo { display: block; } body:not([data-f
 /* o boneco fica no centro do quadro e se abaixa só quando fala, para dar lugar ao balão */
 .retrato .boneco-btn { height: 82%; max-width: none; margin-top: -8%; transition: translate var(--mola); } .retrato .boneco-btn svg { filter: none; }
 .boneco:has(.boneco-fala.on) .boneco-btn { translate: 0 17%; }
-.retrato .boneco-fala { top: 3%; padding: 4px 6px; border-width: 1px; border-radius: 8px; box-shadow: 0 2px 5px #0005; font: 600 11px/1.25 var(--fonte); text-transform: none; }
+.retrato .boneco-fala { top: 3%; padding: 4px 6px; border-width: 1px; border-radius: 8px; box-shadow: none; filter: drop-shadow(0 2px 2px #0005); font: 600 11px/1.25 var(--fonte); text-transform: none; }
 h2 { font-size: 25px; line-height: 1.15; margin: 0 0 7px; font-weight: 700; letter-spacing: -.01em; }
 .folha dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px; margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #ccd1d6; }
 .folha dt { color: #5a6067; font-size: 12px; } .folha dd { margin: 0; font-weight: 600; }

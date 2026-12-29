@@ -1,4 +1,4 @@
-/* efeito gênio: a janela escorre por um funil até o Dock. Toma um impulso ao sair e assenta com um quique ao voltar */
+/* efeito gênio: a janela escorre por um funil até o Dock. Toma um impulso ao sair e assenta com um quique leve ao voltar */
 const Genio = (() => {
   const suave = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
   const mistura = (a, b, k) => a + (b - a) * k;
@@ -15,8 +15,8 @@ const Genio = (() => {
   }
   // ida: recua um pouco, pega embalo e entra no Dock freando
   const ida = (t) => { const e = t * t * t * (t * (6 * t - 15) + 10); return e * .8 + t * t * (3 - 2 * t) * .2 - (t < .34 ? .045 * Math.sin(Math.PI * t / .34) ** 2 : 0); };
-  // volta: mola que passa um pouco do ponto e assenta
-  const volta = (t) => { const z = .62, w = 8.6, d = w * Math.sqrt(1 - z * z), e = Math.exp(-z * w * t); return t >= 1 ? 0 : e * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); };
+  // volta: mola que passa só 2,5% do ponto e assenta, a mesma medida de quando uma janela abre
+  const volta = (t) => { const z = .76, w = 10.8, d = w * Math.sqrt(1 - z * z), e = Math.exp(-z * w * t); return t >= 1 ? 0 : e * (Math.cos(d * t) + z * w / d * Math.sin(d * t)); };
 
   function correr(janela, caixa, alvo, voltando, ms) {
     const base = document.getElementById("mesa").getBoundingClientRect();
